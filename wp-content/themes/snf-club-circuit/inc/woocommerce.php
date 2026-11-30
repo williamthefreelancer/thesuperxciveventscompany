@@ -40,6 +40,16 @@ function snfcc_enqueue_woocommerce_assets() {
 		array( 'snfcc-main' ),
 		SNFCC_VERSION
 	);
+
+	if ( function_exists( 'snfcc_is_account_portal' ) && snfcc_is_account_portal() ) {
+		wp_enqueue_script(
+			'snfcc-portal',
+			SNFCC_URI . '/assets/js/portal.js',
+			array(),
+			SNFCC_VERSION,
+			true
+		);
+	}
 }
 add_action( 'wp_enqueue_scripts', 'snfcc_enqueue_woocommerce_assets', 20 );
 

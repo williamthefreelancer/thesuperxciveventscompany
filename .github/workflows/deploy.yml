@@ -152,6 +152,30 @@ jobs:
             echo THEME_FILES=\$COUNT
           "
 
+      - name: Install shared XCIV SSO secret (mu-plugin)
+        if: ${{ (github.event.inputs.dry_run || 'false') != 'true' && secrets.SNFCC_XCIV_SSO_SECRET != '' }}
+        env:
+          SSHPASS: ${{ secrets.DH_SSH_PASSWORD }}
+          DH_WEB_ROOT: ${{ secrets.DH_WEB_ROOT }}
+          SNFCC_XCIV_SSO_SECRET: ${{ secrets.SNFCC_XCIV_SSO_SECRET }}
+        run: |
+          set -euo pipefail
+          STAGE=$(mktemp -d)
+          {
+            echo '<?php'
+            echo '/** Shared XCIV network SSO secret (deployed; not in git). */'
+            echo "if ( ! defined( 'SNFCC_XCIV_SSO_SECRET' ) ) {"
+            echo "	define( 'SNFCC_XCIV_SSO_SECRET', '${SNFCC_XCIV_SSO_SECRET}' );"
+            echo '}'
+          } > "$STAGE/snfcc-xciv-sso-secret.php"
+          ~/dh-scp "$STAGE/snfcc-xciv-sso-secret.php" "dreamhost:/tmp/snfcc-xciv-sso-secret.php"
+          ~/dh-ssh dreamhost "set -e
+            mkdir -p '${DH_WEB_ROOT}/wp-content/mu-plugins'
+            mv /tmp/snfcc-xciv-sso-secret.php '${DH_WEB_ROOT}/wp-content/mu-plugins/snfcc-xciv-sso-secret.php'
+            test -f '${DH_WEB_ROOT}/wp-content/mu-plugins/snfcc-xciv-sso-secret.php'
+            echo SSO_SECRET_OK
+          "
+
       - name: Activate theme (best-effort WP-CLI)
         if: ${{ (github.event.inputs.dry_run || 'false') != 'true' }}
         continue-on-error: true

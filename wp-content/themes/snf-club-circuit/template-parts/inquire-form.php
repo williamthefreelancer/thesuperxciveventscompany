@@ -60,4 +60,15 @@ $clubs  = snfcc_get_clubs_ordered();
 	<button class="snfcc-btn snfcc-btn--solid" type="submit">
 		<?php esc_html_e( 'Submit inquiry', 'snf-club-circuit' ); ?>
 	</button>
+
+	<p class="snfcc-form__note">
+		<?php
+		printf(
+			/* translators: %s: XCIV Social URL */
+			esc_html__( 'After The Township Backways Route, create your account on %s to join the membership waiting list.', 'snf-club-circuit' ),
+			'xcivsocial.com'
+		);
+		?>
+		<a href="https://xcivsocial.com/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Open XCIV Social', 'snf-club-circuit' ); ?></a>
+	</p>
 </form>

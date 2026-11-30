@@ -16,14 +16,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 <section class="snfcc-portal-home">
 	<p class="snfcc-portal-home__lede">
-		<?php esc_html_e( 'Your circuit shortcuts — events, members, messages, and reciprocal clubs.', 'snf-club-circuit' ); ?>
+		<?php esc_html_e( 'Your circuit shortcuts — events, members, messages, XCIV Social, and reciprocal clubs.', 'snf-club-circuit' ); ?>
 	</p>
 
 	<ul class="snfcc-portal-stream">
 		<li class="snfcc-portal-stream__item">
 			<div class="snfcc-portal-stream__copy">
 				<p class="snfcc-wc-eyebrow"><?php esc_html_e( 'Events', 'snf-club-circuit' ); ?></p>
-				<p><?php esc_html_e( 'Upcoming gatherings and road events for your home club.', 'snf-club-circuit' ); ?></p>
+				<p><?php esc_html_e( 'Upcoming gatherings and The Township Backways Route waiting path.', 'snf-club-circuit' ); ?></p>
 			</div>
 			<a class="snfcc-btn" href="<?php echo esc_url( wc_get_account_endpoint_url( 'club-events' ) ); ?>">
 				<?php esc_html_e( 'View events', 'snf-club-circuit' ); ?>
@@ -45,6 +45,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 			</div>
 			<a class="snfcc-btn" href="<?php echo esc_url( wc_get_account_endpoint_url( 'messages' ) ); ?>">
 				<?php esc_html_e( 'Inbox', 'snf-club-circuit' ); ?>
+			</a>
+		</li>
+		<li class="snfcc-portal-stream__item">
+			<div class="snfcc-portal-stream__copy">
+				<p class="snfcc-wc-eyebrow"><?php esc_html_e( 'XCIV Social', 'snf-club-circuit' ); ?></p>
+				<p><?php esc_html_e( 'Network home at xcivsocial.com — SSO and membership waiting list.', 'snf-club-circuit' ); ?></p>
+			</div>
+			<a class="snfcc-btn" href="<?php echo esc_url( wc_get_account_endpoint_url( 'xciv-social' ) ); ?>">
+				<?php esc_html_e( 'Open XCIV Social', 'snf-club-circuit' ); ?>
 			</a>
 		</li>
 		<li class="snfcc-portal-stream__item">

@@ -19,6 +19,7 @@ function snfcc_get_account_endpoints() {
 		'club-events'       => __( 'Club events', 'snf-club-circuit' ),
 		'member-directory'  => __( 'Member directory', 'snf-club-circuit' ),
 		'messages'          => __( 'Messages', 'snf-club-circuit' ),
+		'xciv-social'       => __( 'XCIV Social', 'snf-club-circuit' ),
 		'find-clubs'        => __( 'Find Other Clubs', 'snf-club-circuit' ),
 		'billing'           => __( 'Billing', 'snf-club-circuit' ),
 		'membership'        => __( 'Membership', 'snf-club-circuit' ),
@@ -74,6 +75,7 @@ function snfcc_account_menu_items( $items ) {
 		'club-events'      => __( 'Events', 'snf-club-circuit' ),
 		'member-directory' => __( 'Members', 'snf-club-circuit' ),
 		'messages'         => __( 'Messages', 'snf-club-circuit' ),
+		'xciv-social'      => __( 'XCIV Social', 'snf-club-circuit' ),
 		'find-clubs'       => __( 'Clubs', 'snf-club-circuit' ),
 		'billing'          => __( 'Billing', 'snf-club-circuit' ),
 		'edit-account'     => __( 'Profile', 'snf-club-circuit' ),
@@ -107,6 +109,10 @@ function snfcc_get_account_nav_tree() {
 		array(
 			'endpoint' => 'messages',
 			'label'    => __( 'Messages', 'snf-club-circuit' ),
+		),
+		array(
+			'endpoint' => 'xciv-social',
+			'label'    => __( 'XCIV Social', 'snf-club-circuit' ),
 		),
 		array(
 			'endpoint' => 'find-clubs',
@@ -147,6 +153,7 @@ function snfcc_get_account_page_title() {
 		'club-events'       => __( 'Events', 'snf-club-circuit' ),
 		'member-directory'  => __( 'Members', 'snf-club-circuit' ),
 		'messages'          => __( 'Messages', 'snf-club-circuit' ),
+		'xciv-social'       => __( 'XCIV Social', 'snf-club-circuit' ),
 		'find-clubs'        => __( 'Clubs', 'snf-club-circuit' ),
 		'billing'           => __( 'Billing', 'snf-club-circuit' ),
 		'membership'        => __( 'Membership', 'snf-club-circuit' ),

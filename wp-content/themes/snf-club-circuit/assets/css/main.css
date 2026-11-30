@@ -604,6 +604,18 @@ a:focus-visible {
   color: #f0c4c4;
 }
 
+.snfcc-form__note {
+  margin: 1.15rem 0 0;
+  color: var(--snfcc-ink-muted);
+  font-size: 0.92rem;
+  max-width: 36rem;
+}
+
+.snfcc-form__note a {
+  display: inline-block;
+  margin-top: 0.35rem;
+}
+
 /* Footer */
 .snfcc-footer {
   padding: var(--snfcc-space-y) 0 calc(var(--snfcc-space-y) * 0.85);

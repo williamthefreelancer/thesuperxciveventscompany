@@ -57,11 +57,32 @@ $renew_url  = snfcc_get_membership_renew_url();
 	</section>
 
 	<section class="snfcc-portal-rail__block">
+		<p class="snfcc-wc-eyebrow"><?php esc_html_e( 'XCIV network', 'snf-club-circuit' ); ?></p>
+		<ul class="snfcc-portal-rail__links">
+			<li>
+				<a href="<?php echo esc_url( wc_get_account_endpoint_url( 'xciv-social' ) ); ?>">
+					<?php esc_html_e( 'XCIV Social', 'snf-club-circuit' ); ?>
+				</a>
+			</li>
+			<li>
+				<a href="https://xcivsocial.com/" target="_blank" rel="noopener noreferrer">
+					<?php esc_html_e( 'xcivsocial.com', 'snf-club-circuit' ); ?>
+				</a>
+			</li>
+			<li>
+				<a href="https://xcivcourier.com/" target="_blank" rel="noopener noreferrer">
+					<?php esc_html_e( 'xcivcourier.com', 'snf-club-circuit' ); ?>
+				</a>
+			</li>
+		</ul>
+	</section>
+
+	<section class="snfcc-portal-rail__block">
 		<p class="snfcc-wc-eyebrow"><?php esc_html_e( 'Profile', 'snf-club-circuit' ); ?></p>
 		<ul class="snfcc-portal-rail__links">
 			<li>
 				<a href="<?php echo esc_url( wc_get_account_endpoint_url( 'edit-account' ) ); ?>">
-					<?php esc_html_e( 'Edit profile', 'snf-club-circuit' ); ?>
+					<?php esc_html_e( 'Edit profile · SSO', 'snf-club-circuit' ); ?>
 				</a>
 			</li>
 		</ul>
