@@ -1,0 +1,188 @@
+# Deploy The Super Ninety Four Events Company Theme → DreamHost
+# (thesuperninetyfoureventscompany.com)
+#
+# Theme source: wp-content/themes/snf-club-circuit/
+# Theme dest:   ${DH_WEB_ROOT}/wp-content/themes/snf-club-circuit
+#
+# Required secrets (Settings → Secrets and variables → Actions):
+#   DH_SSH_USER, DH_SSH_HOST, DH_WEB_ROOT
+#   DH_SSH_PASSWORD and/or DH_SSH_KEY
+# Optional: DH_SSH_PORT, DH_SITE_URL
+
+name: Deploy to DreamHost
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "wp-content/themes/snf-club-circuit/**"
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "List files only (no live changes)"
+        required: false
+        default: "false"
+        type: choice
+        options: ["false", "true"]
+
+concurrency:
+  group: deploy-dreamhost-events
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy thesuperninetyfoureventscompany.com
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Verify DreamHost secrets
+        env:
+          DH_SSH_KEY: ${{ secrets.DH_SSH_KEY }}
+          DH_SSH_PASSWORD: ${{ secrets.DH_SSH_PASSWORD }}
+          DH_SSH_USER: ${{ secrets.DH_SSH_USER }}
+          DH_SSH_HOST: ${{ secrets.DH_SSH_HOST }}
+          DH_WEB_ROOT: ${{ secrets.DH_WEB_ROOT }}
+        run: |
+          set -euo pipefail
+          missing=()
+          [ -z "${DH_SSH_USER:-}" ] && missing+=(DH_SSH_USER)
+          [ -z "${DH_SSH_HOST:-}" ] && missing+=(DH_SSH_HOST)
+          [ -z "${DH_WEB_ROOT:-}" ] && missing+=(DH_WEB_ROOT)
+          if [ -z "${DH_SSH_KEY:-}" ] && [ -z "${DH_SSH_PASSWORD:-}" ]; then
+            missing+=(DH_SSH_KEY_or_DH_SSH_PASSWORD)
+          fi
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "::error::Missing repository secrets: ${missing[*]}"
+            exit 1
+          fi
+          echo "Secrets OK."
+
+      - name: Install sshpass
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq sshpass
+
+      - name: Configure SSH
+        env:
+          DH_SSH_KEY: ${{ secrets.DH_SSH_KEY }}
+          DH_SSH_HOST: ${{ secrets.DH_SSH_HOST }}
+          DH_SSH_USER: ${{ secrets.DH_SSH_USER }}
+          DH_SSH_PORT: ${{ secrets.DH_SSH_PORT }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          ssh-keyscan -H "$DH_SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
+          PORT="${DH_SSH_PORT:-22}"
+          {
+            echo "Host dreamhost"
+            echo "  HostName ${DH_SSH_HOST}"
+            echo "  User ${DH_SSH_USER}"
+            echo "  Port ${PORT}"
+            echo "  StrictHostKeyChecking accept-new"
+            echo "  ServerAliveInterval 30"
+            echo "  ServerAliveCountMax 10"
+            echo "  TCPKeepAlive yes"
+            echo "  ConnectTimeout 30"
+          } > ~/.ssh/config
+
+          if [ -n "${DH_SSH_KEY:-}" ]; then
+            echo "$DH_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+            chmod 600 ~/.ssh/deploy_key
+            {
+              echo "  IdentityFile ~/.ssh/deploy_key"
+              echo "  IdentitiesOnly yes"
+            } >> ~/.ssh/config
+            printf '%s\n' '#!/bin/bash' 'exec ssh -T -F ~/.ssh/config "$@"' > ~/dh-ssh
+            printf '%s\n' '#!/bin/bash' 'exec scp -F ~/.ssh/config "$@"' > ~/dh-scp
+          else
+            {
+              echo "  PreferredAuthentications password"
+              echo "  PubkeyAuthentication no"
+            } >> ~/.ssh/config
+            printf '%s\n' '#!/bin/bash' 'exec sshpass -e ssh -T -F ~/.ssh/config "$@"' > ~/dh-ssh
+            printf '%s\n' '#!/bin/bash' 'exec sshpass -e scp -o StrictHostKeyChecking=accept-new -F ~/.ssh/config "$@"' > ~/dh-scp
+          fi
+          chmod 600 ~/.ssh/config
+          chmod +x ~/dh-ssh ~/dh-scp
+
+      - name: Probe remote writable theme path
+        env:
+          SSHPASS: ${{ secrets.DH_SSH_PASSWORD }}
+          DH_WEB_ROOT: ${{ secrets.DH_WEB_ROOT }}
+        run: |
+          set -euo pipefail
+          ~/dh-ssh dreamhost "set -e; echo SSH_OK; mkdir -p \"${DH_WEB_ROOT}/wp-content/themes/snf-club-circuit\"; test -d \"${DH_WEB_ROOT}/wp-content\"; test -w \"${DH_WEB_ROOT}/wp-content/themes\"; echo WRITE_OK; if [ -f \"${DH_WEB_ROOT}/wp-config.php\" ]; then echo WP_CONFIG_OK; else echo WP_CONFIG_MISSING; fi"
+
+      - name: Pack and upload theme
+        env:
+          SSHPASS: ${{ secrets.DH_SSH_PASSWORD }}
+          DH_WEB_ROOT: ${{ secrets.DH_WEB_ROOT }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+        run: |
+          set -euo pipefail
+          THEME_SRC="wp-content/themes/snf-club-circuit"
+          test -d "$THEME_SRC"
+          test -f "$THEME_SRC/style.css"
+
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "Dry run — theme files that would deploy:"
+            find "$THEME_SRC" -type f | sort
+            exit 0
+          fi
+
+          STAGE=$(mktemp -d)
+          tar -C "$THEME_SRC" -czf "$STAGE/theme.tgz" .
+          ls -lh "$STAGE/theme.tgz"
+
+          ~/dh-scp "$STAGE/theme.tgz" "dreamhost:/tmp/snf-club-circuit-theme.tgz"
+          ~/dh-ssh dreamhost "set -e
+            mkdir -p '${DH_WEB_ROOT}/wp-content/themes/snf-club-circuit'
+            tar -xzf /tmp/snf-club-circuit-theme.tgz -C '${DH_WEB_ROOT}/wp-content/themes/snf-club-circuit'
+            rm -f /tmp/snf-club-circuit-theme.tgz
+            test -f '${DH_WEB_ROOT}/wp-content/themes/snf-club-circuit/style.css'
+            test -f '${DH_WEB_ROOT}/wp-content/themes/snf-club-circuit/front-page.php'
+            COUNT=\$(find '${DH_WEB_ROOT}/wp-content/themes/snf-club-circuit' -type f | wc -l)
+            echo THEME_OK
+            echo THEME_FILES=\$COUNT
+          "
+
+      - name: Activate theme (best-effort WP-CLI)
+        if: ${{ (github.event.inputs.dry_run || 'false') != 'true' }}
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          SSHPASS: ${{ secrets.DH_SSH_PASSWORD }}
+          DH_WEB_ROOT: ${{ secrets.DH_WEB_ROOT }}
+        run: |
+          set +e
+          ~/dh-ssh dreamhost "set +e
+            cd '${DH_WEB_ROOT}' || exit 0
+            command -v wp >/dev/null 2>&1 || { echo 'wp-cli not found'; exit 0; }
+            wp theme activate snf-club-circuit --quiet
+            wp rewrite flush --quiet
+            echo 'wp-cli: theme activated'
+            exit 0
+          "
+          echo "Activate step finished (rc=$?)."
+          exit 0
+
+      - name: Smoke test
+        if: ${{ (github.event.inputs.dry_run || 'false') != 'true' }}
+        env:
+          DH_SITE_URL: ${{ secrets.DH_SITE_URL }}
+        run: |
+          set -euo pipefail
+          URL="${DH_SITE_URL:-https://www.thesuperninetyfoureventscompany.com}"
+          echo "Checking ${URL}/ ..."
+          code=$(curl -sS -o /dev/null -w "%{http_code}" -L --max-time 30 "$URL/" || true)
+          echo "HTTP ${code}"
+          case "$code" in
+            200|301|302) echo "Smoke test passed." ;;
+            *) echo "::warning::Unexpected status ${code} from ${URL}/" ;;
+          esac

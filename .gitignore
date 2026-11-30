@@ -1,0 +1,68 @@
+# Secrets / local config — never push
+wp-config.php
+wp-config-local.php
+.env
+.env.*
+
+# WordPress core (local XAMPP only — theme deploys via Actions)
+/index.php
+/license.txt
+/readme.html
+/wp-activate.php
+/wp-admin/
+/wp-blog-header.php
+/wp-comments-post.php
+/wp-config-sample.php
+/wp-cron.php
+/wp-includes/
+/wp-links-opml.php
+/wp-load.php
+/wp-login.php
+/wp-mail.php
+/wp-settings.php
+/wp-signup.php
+/wp-trackback.php
+/xmlrpc.php
+/.htaccess
+
+# Default themes & plugins (keep custom theme)
+wp-content/themes/twenty*/
+wp-content/themes/index.php
+wp-content/plugins/
+wp-content/index.php
+wp-content/mu-plugins/
+
+# Dependencies & tooling
+node_modules/
+vendor/
+*.log
+.DS_Store
+Thumbs.db
+*.sql
+*.sql.gz
+wp-cli.phar
+
+# Uploads & generated media
+wp-content/uploads/
+wp-content/upgrade/
+wp-content/cache/
+wp-content/backup*/
+wp-content/backups/
+wp-content/wpvividbackups/
+wp-content/wpvivid_staging/
+wp-content/wpvivid_uploads/
+wp-content/ai1wm-backups/
+wp-content/updraft/
+
+# Local restore / scratch
+_restore_tmp/
+_activate_*.php
+_seed_*.php
+_flush_*.php
+
+# Debug / IDE
+debug.log
+.phpunit.result.cache
+.idea/
+.vscode/
+*.swp
