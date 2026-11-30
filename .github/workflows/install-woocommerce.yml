@@ -1,0 +1,145 @@
+# Install / activate WooCommerce on DreamHost (one-off or repeatable).
+# Required secrets: DH_SSH_USER, DH_SSH_HOST, DH_WEB_ROOT, DH_SSH_PASSWORD and/or DH_SSH_KEY
+# Optional: DH_SSH_PORT, DH_SITE_URL
+
+name: Install WooCommerce on DreamHost
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: install-woocommerce-dreamhost
+  cancel-in-progress: false
+
+jobs:
+  install:
+    name: Install WooCommerce
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Verify DreamHost secrets
+        env:
+          DH_SSH_KEY: ${{ secrets.DH_SSH_KEY }}
+          DH_SSH_PASSWORD: ${{ secrets.DH_SSH_PASSWORD }}
+          DH_SSH_USER: ${{ secrets.DH_SSH_USER }}
+          DH_SSH_HOST: ${{ secrets.DH_SSH_HOST }}
+          DH_WEB_ROOT: ${{ secrets.DH_WEB_ROOT }}
+        run: |
+          set -euo pipefail
+          missing=()
+          [ -z "${DH_SSH_USER:-}" ] && missing+=(DH_SSH_USER)
+          [ -z "${DH_SSH_HOST:-}" ] && missing+=(DH_SSH_HOST)
+          [ -z "${DH_WEB_ROOT:-}" ] && missing+=(DH_WEB_ROOT)
+          if [ -z "${DH_SSH_KEY:-}" ] && [ -z "${DH_SSH_PASSWORD:-}" ]; then
+            missing+=(DH_SSH_KEY_or_DH_SSH_PASSWORD)
+          fi
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "::error::Missing repository secrets: ${missing[*]}"
+            exit 1
+          fi
+          echo "Secrets OK."
+
+      - name: Install sshpass
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq sshpass
+
+      - name: Configure SSH
+        env:
+          DH_SSH_KEY: ${{ secrets.DH_SSH_KEY }}
+          DH_SSH_HOST: ${{ secrets.DH_SSH_HOST }}
+          DH_SSH_USER: ${{ secrets.DH_SSH_USER }}
+          DH_SSH_PORT: ${{ secrets.DH_SSH_PORT }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          ssh-keyscan -H "$DH_SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
+          PORT="${DH_SSH_PORT:-22}"
+          {
+            echo "Host dreamhost"
+            echo "  HostName ${DH_SSH_HOST}"
+            echo "  User ${DH_SSH_USER}"
+            echo "  Port ${PORT}"
+            echo "  StrictHostKeyChecking accept-new"
+            echo "  ServerAliveInterval 30"
+            echo "  ServerAliveCountMax 10"
+            echo "  TCPKeepAlive yes"
+            echo "  ConnectTimeout 30"
+          } > ~/.ssh/config
+
+          if [ -n "${DH_SSH_KEY:-}" ]; then
+            echo "$DH_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+            chmod 600 ~/.ssh/deploy_key
+            {
+              echo "  IdentityFile ~/.ssh/deploy_key"
+              echo "  IdentitiesOnly yes"
+            } >> ~/.ssh/config
+            printf '%s\n' '#!/bin/bash' 'exec ssh -T -F ~/.ssh/config "$@"' > ~/dh-ssh
+          else
+            {
+              echo "  PreferredAuthentications password"
+              echo "  PubkeyAuthentication no"
+            } >> ~/.ssh/config
+            printf '%s\n' '#!/bin/bash' 'exec sshpass -e ssh -T -F ~/.ssh/config "$@"' > ~/dh-ssh
+          fi
+          chmod 600 ~/.ssh/config
+          chmod +x ~/dh-ssh
+
+      - name: Download install activate WooCommerce
+        env:
+          SSHPASS: ${{ secrets.DH_SSH_PASSWORD }}
+          DH_WEB_ROOT: ${{ secrets.DH_WEB_ROOT }}
+          DH_SITE_URL: ${{ secrets.DH_SITE_URL }}
+        run: |
+          set -euo pipefail
+          ~/dh-ssh dreamhost "set -euo pipefail
+            WEB='${DH_WEB_ROOT}'
+            PLUGINS=\"\${WEB}/wp-content/plugins\"
+            test -d \"\${PLUGINS}\"
+            test -f \"\${WEB}/wp-config.php\"
+
+            if [ ! -d \"\${PLUGINS}/woocommerce\" ]; then
+              echo 'Downloading WooCommerce...'
+              cd /tmp
+              curl -fsSL -o woocommerce.zip 'https://downloads.wordpress.org/plugin/woocommerce.latest-stable.zip'
+              unzip -qo woocommerce.zip -d \"\${PLUGINS}\"
+              rm -f woocommerce.zip
+              test -f \"\${PLUGINS}/woocommerce/woocommerce.php\"
+              echo 'WooCommerce files installed.'
+            else
+              echo 'WooCommerce directory already present.'
+            fi
+
+            cd \"\${WEB}\"
+            if command -v wp >/dev/null 2>&1; then
+              wp plugin activate woocommerce --quiet || wp plugin activate woocommerce
+              wp wc tool run install_pages --user=1 2>/dev/null || true
+              wp option update woocommerce_enable_signup_and_login_from_checkout yes --quiet 2>/dev/null || true
+              wp rewrite flush --quiet 2>/dev/null || true
+              wp plugin is-active woocommerce && echo 'WC_ACTIVE=yes' || echo 'WC_ACTIVE=no'
+              wp plugin get woocommerce --field=version 2>/dev/null || true
+            else
+              echo 'WP-CLI missing — enabling plugin via PHP bootstrap'
+              php -r \"
+                define('WP_USE_THEMES', false);
+                require '\${WEB}/wp-load.php';
+                \$result = activate_plugin('woocommerce/woocommerce.php');
+                if (is_wp_error(\$result)) {
+                  fwrite(STDERR, \$result->get_error_message() . PHP_EOL);
+                  exit(1);
+                }
+                echo 'WC_ACTIVE=yes' . PHP_EOL;
+              \"
+            fi
+          "
+
+      - name: Smoke test
+        env:
+          DH_SITE_URL: ${{ secrets.DH_SITE_URL }}
+        run: |
+          set -euo pipefail
+          URL="${DH_SITE_URL:-https://www.thesuperninetyfoureventscompany.com}"
+          for path in / /checkout/ /my-account/; do
+            code=$(curl -sS -o /dev/null -w "%{http_code}" -L --max-time 30 "${URL}${path}" || true)
+            echo "${URL}${path} -> HTTP ${code}"
+          done
