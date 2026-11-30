@@ -70,13 +70,13 @@ add_filter( 'woocommerce_get_query_vars', 'snfcc_account_query_vars' );
  */
 function snfcc_account_menu_items( $items ) {
 	$custom = array(
-		'dashboard'        => __( 'My Dashboard', 'snf-club-circuit' ),
-		'club-events'      => __( 'Club events', 'snf-club-circuit' ),
-		'member-directory' => __( 'Member directory', 'snf-club-circuit' ),
+		'dashboard'        => __( 'Home', 'snf-club-circuit' ),
+		'club-events'      => __( 'Events', 'snf-club-circuit' ),
+		'member-directory' => __( 'Members', 'snf-club-circuit' ),
 		'messages'         => __( 'Messages', 'snf-club-circuit' ),
-		'find-clubs'       => __( 'Find Other Clubs', 'snf-club-circuit' ),
+		'find-clubs'       => __( 'Clubs', 'snf-club-circuit' ),
 		'billing'          => __( 'Billing', 'snf-club-circuit' ),
-		'edit-account'     => __( 'My Profile', 'snf-club-circuit' ),
+		'edit-account'     => __( 'Profile', 'snf-club-circuit' ),
 	);
 
 	$logout = isset( $items['customer-logout'] ) ? array( 'customer-logout' => $items['customer-logout'] ) : array();
@@ -86,33 +86,23 @@ function snfcc_account_menu_items( $items ) {
 add_filter( 'woocommerce_account_menu_items', 'snfcc_account_menu_items' );
 
 /**
- * Nested account navigation for the custom template.
+ * Nested account navigation for the custom template (flat portal destinations).
  *
  * @return array<int, array<string, mixed>>
  */
 function snfcc_get_account_nav_tree() {
-	$club_slug  = snfcc_get_user_home_club_slug( get_current_user_id() );
-	$club       = $club_slug ? snfcc_get_club( $club_slug ) : null;
-	$club_label = ( $club && ! empty( $club['title'] ) ) ? $club['title'] : __( 'My Club', 'snf-club-circuit' );
-
 	return array(
 		array(
 			'endpoint' => 'dashboard',
-			'label'    => __( 'My Dashboard', 'snf-club-circuit' ),
+			'label'    => __( 'Home', 'snf-club-circuit' ),
 		),
 		array(
-			'endpoint' => 'club',
-			'label'    => $club_label,
-			'children' => array(
-				array(
-					'endpoint' => 'club-events',
-					'label'    => __( 'Club events', 'snf-club-circuit' ),
-				),
-				array(
-					'endpoint' => 'member-directory',
-					'label'    => __( 'Member directory', 'snf-club-circuit' ),
-				),
-			),
+			'endpoint' => 'club-events',
+			'label'    => __( 'Events', 'snf-club-circuit' ),
+		),
+		array(
+			'endpoint' => 'member-directory',
+			'label'    => __( 'Members', 'snf-club-circuit' ),
 		),
 		array(
 			'endpoint' => 'messages',
@@ -120,7 +110,7 @@ function snfcc_get_account_nav_tree() {
 		),
 		array(
 			'endpoint' => 'find-clubs',
-			'label'    => __( 'Find Other Clubs', 'snf-club-circuit' ),
+			'label'    => __( 'Clubs', 'snf-club-circuit' ),
 		),
 		array(
 			'endpoint' => 'billing',
@@ -128,13 +118,55 @@ function snfcc_get_account_nav_tree() {
 		),
 		array(
 			'endpoint' => 'edit-account',
-			'label'    => __( 'My Profile', 'snf-club-circuit' ),
+			'label'    => __( 'Profile', 'snf-club-circuit' ),
 		),
 		array(
 			'endpoint' => 'customer-logout',
 			'label'    => __( 'Log out', 'woocommerce' ),
 		),
 	);
+}
+
+/**
+ * Whether the visitor is on the logged-in My Account portal.
+ *
+ * @return bool
+ */
+function snfcc_is_account_portal() {
+	return function_exists( 'is_account_page' ) && is_account_page() && is_user_logged_in();
+}
+
+/**
+ * Title for the current account endpoint (center column header).
+ *
+ * @return string
+ */
+function snfcc_get_account_page_title() {
+	$labels = array(
+		'dashboard'         => __( 'Home', 'snf-club-circuit' ),
+		'club-events'       => __( 'Events', 'snf-club-circuit' ),
+		'member-directory'  => __( 'Members', 'snf-club-circuit' ),
+		'messages'          => __( 'Messages', 'snf-club-circuit' ),
+		'find-clubs'        => __( 'Clubs', 'snf-club-circuit' ),
+		'billing'           => __( 'Billing', 'snf-club-circuit' ),
+		'membership'        => __( 'Membership', 'snf-club-circuit' ),
+		'orders'            => __( 'Orders', 'snf-club-circuit' ),
+		'payment-methods'   => __( 'Payment methods', 'snf-club-circuit' ),
+		'edit-address'      => __( 'Addresses', 'snf-club-circuit' ),
+		'edit-account'      => __( 'Profile', 'snf-club-circuit' ),
+		'customer-logout'   => __( 'Log out', 'woocommerce' ),
+	);
+
+	foreach ( $labels as $endpoint => $label ) {
+		if ( 'dashboard' === $endpoint ) {
+			continue;
+		}
+		if ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( $endpoint ) ) {
+			return $label;
+		}
+	}
+
+	return $labels['dashboard'];
 }
 
 /**
@@ -152,10 +184,6 @@ function snfcc_is_account_nav_item_current( $item ) {
 				return true;
 			}
 		}
-		return false;
-	}
-
-	if ( 'club' === $endpoint ) {
 		return false;
 	}
 

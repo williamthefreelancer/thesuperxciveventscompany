@@ -168,18 +168,257 @@
   color: #f0c4c4;
 }
 
-/* Account */
-.snfcc-wc-account__layout {
+/* Account / club portal */
+.snfcc-frame--portal {
+  width: min(100% - (var(--snfcc-space-x) * 2), 78rem);
+}
+
+body.snfcc-portal .snfcc-header {
+  background: var(--snfcc-surface-strong);
+  border-bottom-color: var(--snfcc-border);
+  backdrop-filter: blur(10px);
+}
+
+body.snfcc-portal .snfcc-header__actions .snfcc-btn,
+body.snfcc-portal .snfcc-nav {
+  display: none;
+}
+
+body.snfcc-portal .snfcc-footer {
+  border-top: 1px solid var(--snfcc-border);
+  margin-top: 0;
+}
+
+body.snfcc-portal .snfcc-footer__lede {
+  display: none;
+}
+
+body.snfcc-portal .snfcc-woocommerce {
+  padding-top: calc(var(--snfcc-header-h) + 1.25rem);
+  padding-bottom: 5.5rem;
+}
+
+@media (min-width: 900px) {
+  body.snfcc-portal .snfcc-woocommerce {
+    padding-bottom: var(--snfcc-space-y);
+  }
+}
+
+.snfcc-wc-account--login {
+  max-width: 28rem;
+}
+
+/* Logged-out My Account login */
+.snfcc-wc-login {
+  width: min(100%, 28rem);
+  margin: 0 auto;
+  padding: 0.5rem 0 2rem;
+}
+
+.snfcc-wc-login__intro {
+  margin: 0 0 1.75rem;
+}
+
+.snfcc-wc-login__lede,
+.snfcc-wc-login__note {
+  margin: 0.85rem 0 0;
+  color: var(--snfcc-ink-muted);
+  max-width: 34rem;
+}
+
+.snfcc-wc-login__grid {
   display: grid;
-  gap: 2rem;
+  gap: 2.5rem;
+  width: min(100%, 52rem);
+  margin: 0 auto;
 }
 
 @media (min-width: 800px) {
-  .snfcc-wc-account__layout {
-    grid-template-columns: 14rem minmax(0, 1fr);
-    gap: 2.5rem;
-    align-items: start;
+  .snfcc-wc-login:has(.snfcc-wc-login__grid) {
+    width: min(100%, 52rem);
   }
+
+  .snfcc-wc-login__grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+
+  .snfcc-wc-login__col:first-child {
+    padding-right: 1.75rem;
+    border-right: 1px solid var(--snfcc-border);
+  }
+
+  .snfcc-wc-login__col:last-child {
+    padding-left: 1.75rem;
+  }
+}
+
+.snfcc-wc-login__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem 1.25rem;
+}
+
+.snfcc-wc-login .lost_password {
+  margin: 1rem 0 0;
+}
+
+.snfcc-wc-login .lost_password a {
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--snfcc-ink-muted);
+}
+
+.snfcc-wc-login .lost_password a:hover {
+  color: var(--snfcc-ink);
+}
+
+.snfcc-wc-login .woocommerce-form__label-for-checkbox {
+  font-size: 0.85rem;
+  color: var(--snfcc-ink-muted);
+}
+
+.snfcc-portal {
+  display: grid;
+  gap: 1.75rem;
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .snfcc-portal {
+    grid-template-columns: 12.5rem minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+@media (min-width: 1100px) {
+  .snfcc-portal {
+    grid-template-columns: 13rem minmax(0, 1fr) 16rem;
+  }
+}
+
+.snfcc-portal__nav {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .snfcc-portal__nav {
+    display: block;
+    position: sticky;
+    top: calc(var(--snfcc-header-h) + 1rem);
+    padding: 0 1.25rem 0 0;
+    border-right: 1px solid var(--snfcc-border);
+    min-height: 60vh;
+  }
+}
+
+.snfcc-portal__brand-label {
+  margin: 0 0 1rem;
+}
+
+.snfcc-portal__main {
+  min-width: 0;
+}
+
+@media (min-width: 900px) {
+  .snfcc-portal__main {
+    padding: 0 1.5rem;
+  }
+}
+
+.snfcc-portal__header {
+  position: sticky;
+  top: var(--snfcc-header-h);
+  z-index: 5;
+  margin: 0 0 1.5rem;
+  padding: 0.65rem 0 1rem;
+  border-bottom: 1px solid var(--snfcc-border);
+  background: linear-gradient(
+    180deg,
+    rgba(27, 19, 19, 0.92) 0%,
+    rgba(27, 19, 19, 0.78) 70%,
+    rgba(27, 19, 19, 0) 100%
+  );
+  backdrop-filter: blur(8px);
+}
+
+.snfcc-portal__title {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3rem);
+}
+
+.snfcc-portal__rail {
+  display: none;
+}
+
+@media (min-width: 1100px) {
+  .snfcc-portal__rail {
+    display: block;
+    position: sticky;
+    top: calc(var(--snfcc-header-h) + 1rem);
+    padding: 0 0 0 1.5rem;
+    border-left: 1px solid var(--snfcc-border);
+  }
+}
+
+.snfcc-portal-rail__block {
+  margin: 0 0 1.75rem;
+  padding: 0 0 1.5rem;
+  border-bottom: 1px solid var(--snfcc-border);
+}
+
+.snfcc-portal-rail__block:last-child {
+  border-bottom: 0;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.snfcc-portal-rail__name {
+  margin: 0 0 0.35rem;
+  font-family: var(--snfcc-font-display);
+  font-size: 1.45rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.snfcc-portal-rail__status {
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
+}
+
+.snfcc-portal-rail__meta {
+  margin: 0;
+  color: var(--snfcc-ink-muted);
+  font-size: 0.92rem;
+}
+
+.snfcc-portal-rail__actions {
+  margin: 1rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.snfcc-portal-rail__links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.snfcc-portal-rail__links a {
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--snfcc-ink-muted);
+}
+
+.snfcc-portal-rail__links a:hover {
+  color: var(--snfcc-ink);
+  text-decoration: none;
 }
 
 .snfcc-wc-account__nav ul {
@@ -187,11 +426,10 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 0.35rem;
+  gap: 0.2rem;
 }
 
-.snfcc-wc-account__nav a,
-.snfcc-wc-account__nav-toggle {
+.snfcc-wc-account__nav a {
   display: block;
   width: 100%;
   padding: 0.55rem 0;
@@ -204,81 +442,145 @@
   text-align: left;
   text-transform: uppercase;
   color: var(--snfcc-ink-muted);
-  cursor: pointer;
-}
-
-.snfcc-wc-account__nav-toggle {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.snfcc-wc-account__nav-caret {
-  width: 0.45rem;
-  height: 0.45rem;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: rotate(45deg);
-  transition: transform 160ms ease;
-  flex-shrink: 0;
-}
-
-.snfcc-wc-account__nav-item--has-children.is-open > .snfcc-wc-account__nav-toggle .snfcc-wc-account__nav-caret {
-  transform: rotate(225deg);
-  translate: 0 0.15rem;
 }
 
 .snfcc-wc-account__nav .is-active > a,
-.snfcc-wc-account__nav .is-active > .snfcc-wc-account__nav-toggle,
 .snfcc-wc-account__nav a[aria-current="page"],
-.snfcc-wc-account__nav a:hover,
-.snfcc-wc-account__nav-toggle:hover {
+.snfcc-wc-account__nav a:hover {
   color: var(--snfcc-ink);
   text-decoration: none;
   border-bottom-color: var(--snfcc-border);
 }
 
-.snfcc-wc-account__submenu {
-  margin: 0.15rem 0 0.35rem;
-  padding: 0 0 0 0.85rem;
-  display: grid;
-  gap: 0.15rem;
-  border-left: 1px solid var(--snfcc-border);
-}
+/* Mobile bottom destinations */
+@media (max-width: 899px) {
+  .snfcc-portal__nav {
+    display: block;
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 35;
+    padding: 0.35rem var(--snfcc-space-x) calc(0.45rem + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--snfcc-border);
+    background: var(--snfcc-surface-strong);
+    backdrop-filter: blur(12px);
+    min-height: 0;
+  }
 
-.snfcc-wc-account__submenu a {
-  font-size: 0.74rem;
-  letter-spacing: 0.05em;
-  padding: 0.4rem 0;
+  .snfcc-portal__brand-label {
+    display: none;
+  }
+
+  .snfcc-wc-account__nav ul {
+    display: flex;
+    gap: 0.15rem;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .snfcc-wc-account__nav ul::-webkit-scrollbar {
+    display: none;
+  }
+
+  .snfcc-wc-account__nav li {
+    flex: 1 0 auto;
+  }
+
+  .snfcc-wc-account__nav a {
+    padding: 0.65rem 0.7rem;
+    text-align: center;
+    font-size: 0.68rem;
+    letter-spacing: 0.05em;
+    border-bottom: 0;
+    white-space: nowrap;
+  }
+
+  .snfcc-wc-account__nav .woocommerce-MyAccount-navigation-link--customer-logout {
+    display: none;
+  }
 }
 
 .snfcc-wc-account__content {
   min-width: 0;
 }
 
-.snfcc-wc-account__hello {
+.snfcc-portal-home__identity {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
   margin: 0 0 1.5rem;
+  padding: 0 0 1.5rem;
+  border-bottom: 1px solid var(--snfcc-border);
+}
+
+.snfcc-portal-home__avatar {
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 0;
+  border: 1px solid var(--snfcc-border);
+  object-fit: cover;
+}
+
+.snfcc-portal-home__name {
+  margin: 0 0 0.25rem;
+  font-family: var(--snfcc-font-display);
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.snfcc-portal-home__club {
+  margin: 0;
   color: var(--snfcc-ink-muted);
 }
 
-.snfcc-wc-dash-links {
+.snfcc-portal-home__status {
+  margin: 0 0 1.75rem;
+  padding: 0 0 1.5rem;
+  border-bottom: 1px solid var(--snfcc-border);
+}
+
+.snfcc-portal-home__status p {
+  margin: 0 0 0.65rem;
+}
+
+.snfcc-portal-stream {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 0.65rem;
+  gap: 0;
 }
 
-.snfcc-wc-dash-links a {
-  font-size: 0.9rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+.snfcc-portal-stream__item {
+  display: grid;
+  gap: 1rem;
+  padding: 1.15rem 0;
+  border-bottom: 1px solid var(--snfcc-border);
+}
+
+@media (min-width: 720px) {
+  .snfcc-portal-stream__item {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+}
+
+.snfcc-portal-stream__copy p {
+  margin: 0;
   color: var(--snfcc-ink-muted);
 }
 
-.snfcc-wc-dash-links a:hover {
-  color: var(--snfcc-ink);
+.snfcc-portal-stream__copy .snfcc-wc-eyebrow {
+  margin-bottom: 0.4rem;
+  color: var(--snfcc-ink-muted);
+}
+
+.snfcc-portal-stream__actions {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
 }
 
 .snfcc-wc-panel__lede,
@@ -303,13 +605,13 @@
   margin: 1.75rem 0 0;
   padding: 0;
   display: grid;
-  gap: 1.25rem;
+  gap: 0;
 }
 
 .snfcc-wc-club-list__item {
   display: grid;
   gap: 1rem;
-  padding: 0 0 1.25rem;
+  padding: 1.25rem 0;
   border-bottom: 1px solid var(--snfcc-border);
 }
 
@@ -337,44 +639,8 @@
   flex-wrap: wrap;
 }
 
-.snfcc-wc-billing-grid {
-  display: grid;
-  gap: 1.25rem;
-  margin-top: 1.5rem;
-}
-
-@media (min-width: 800px) {
-  .snfcc-wc-billing-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-.snfcc-wc-billing-card {
-  padding: 0 0 1.25rem;
-  border-bottom: 1px solid var(--snfcc-border);
-}
-
-.snfcc-wc-billing-card p {
-  margin: 0 0 0.85rem;
-}
-
-.snfcc-wc-billing-card .snfcc-btn {
-  margin-right: 0.5rem;
-  margin-bottom: 0.5rem;
-}
-
 .snfcc-wc-home-club {
   margin-top: 1rem;
-}
-
-.snfcc-wc-membership-summary {
-  margin: 0 0 1.75rem;
-  padding: 0 0 1.5rem;
-  border-bottom: 1px solid var(--snfcc-border);
-}
-
-.snfcc-wc-membership-summary p {
-  margin: 0 0 0.85rem;
 }
 
 .snfcc-wc-membership__meta {

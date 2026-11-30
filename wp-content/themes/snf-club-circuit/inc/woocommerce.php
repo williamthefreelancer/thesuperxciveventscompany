@@ -47,7 +47,11 @@ add_action( 'wp_enqueue_scripts', 'snfcc_enqueue_woocommerce_assets', 20 );
  * Wrap WooCommerce content in theme frame.
  */
 function snfcc_woocommerce_wrapper_start() {
-	echo '<main id="main" class="snfcc-content snfcc-woocommerce"><div class="snfcc-frame">';
+	$frame_class = 'snfcc-frame';
+	if ( function_exists( 'snfcc_is_account_portal' ) && snfcc_is_account_portal() ) {
+		$frame_class .= ' snfcc-frame--portal';
+	}
+	echo '<main id="main" class="snfcc-content snfcc-woocommerce"><div class="' . esc_attr( $frame_class ) . '">';
 }
 remove_action( 'woocommerce_before_main_content', 'woocommerce_output_content_wrapper', 10 );
 add_action( 'woocommerce_before_main_content', 'snfcc_woocommerce_wrapper_start', 10 );

@@ -17,9 +17,7 @@ $product_id = $membership['product_id'] ? $membership['product_id'] : snfcc_get_
 $product    = $product_id ? wc_get_product( $product_id ) : false;
 ?>
 
-<section class="snfcc-wc-membership">
-	<h2 class="snfcc-display snfcc-wc-subtitle"><?php esc_html_e( 'Membership', 'snf-club-circuit' ); ?></h2>
-
+<section class="snfcc-wc-membership snfcc-wc-panel">
 	<dl class="snfcc-wc-membership__meta">
 		<div>
 			<dt><?php esc_html_e( 'Status', 'snf-club-circuit' ); ?></dt>

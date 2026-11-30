@@ -15,7 +15,6 @@ $clubs     = snfcc_get_clubs_ordered();
 ?>
 
 <section class="snfcc-wc-panel">
-	<h2 class="snfcc-display snfcc-wc-subtitle"><?php esc_html_e( 'Find Other Clubs', 'snf-club-circuit' ); ?></h2>
 	<p class="snfcc-wc-panel__lede">
 		<?php esc_html_e( 'Explore the rest of the reciprocal circuit beyond your home club.', 'snf-club-circuit' ); ?>
 	</p>
@@ -56,7 +55,7 @@ $clubs     = snfcc_get_clubs_ordered();
 	<?php if ( ! $home_club ) : ?>
 		<p class="snfcc-wc-panel__note">
 			<a href="<?php echo esc_url( wc_get_account_endpoint_url( 'edit-account' ) ); ?>">
-				<?php esc_html_e( 'Set your home club in My Profile', 'snf-club-circuit' ); ?>
+				<?php esc_html_e( 'Set your home club in Profile', 'snf-club-circuit' ); ?>
 			</a>
 		</p>
 	<?php endif; ?>
