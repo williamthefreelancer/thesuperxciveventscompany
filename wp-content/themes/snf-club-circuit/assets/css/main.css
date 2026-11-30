@@ -127,7 +127,6 @@ a:focus-visible {
 .snfcc-brand {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
   min-width: 0;
 }
 
@@ -137,35 +136,10 @@ a:focus-visible {
 }
 
 .snfcc-brand__logo {
-  width: 2.75rem;
-  height: auto;
+  display: block;
+  width: auto;
+  height: 2.75rem;
   flex-shrink: 0;
-}
-
-.snfcc-brand__text {
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-  min-width: 0;
-}
-
-.snfcc-brand__name {
-  font-family: var(--snfcc-font-display);
-  font-size: clamp(1.15rem, 2.2vw, 1.55rem);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  line-height: 1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 16rem;
-}
-
-.snfcc-brand__tag {
-  font-size: 0.68rem;
-  color: var(--snfcc-ink-muted);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .snfcc-nav {
@@ -706,9 +680,8 @@ a:focus-visible {
 }
 
 @media (min-width: 720px) {
-  .snfcc-brand__name {
-    max-width: none;
-    white-space: normal;
+  .snfcc-brand__logo {
+    height: 3.25rem;
   }
 
   .snfcc-phone {

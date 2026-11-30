@@ -24,16 +24,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<a class="snfcc-brand" href="<?php echo esc_url( home_url( '/' ) ); ?>">
 			<img
 				class="snfcc-brand__logo"
-				src="<?php echo esc_url( snfcc_asset_uri( 'assets/icons/logo-white.svg' ) ); ?>"
-				alt=""
-				width="48"
-				height="48"
+				src="<?php echo esc_url( snfcc_asset_uri( 'assets/icons/the-super-xciv-platform-holdings-logo.svg' ) ); ?>"
+				alt="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>"
+				width="327"
+				height="356"
 				decoding="async"
 			>
-			<span class="snfcc-brand__text">
-				<span class="snfcc-brand__name"><?php bloginfo( 'name' ); ?></span>
-				<span class="snfcc-brand__tag"><?php esc_html_e( 'Reciprocal club circuit', 'snf-club-circuit' ); ?></span>
-			</span>
 		</a>
 
 		<nav class="snfcc-nav" aria-label="<?php esc_attr_e( 'Primary', 'snf-club-circuit' ); ?>">
