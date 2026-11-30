@@ -61,15 +61,8 @@ function snfcc_fallback_primary_menu_list() {
 function snfcc_fallback_primary_menu_items() {
 	$items = array(
 		array( 'url' => home_url( '/' ), 'label' => __( 'Home', 'snf-club-circuit' ) ),
+		array( 'url' => snfcc_get_page_url( 'inquire' ), 'label' => __( 'Inquire', 'snf-club-circuit' ) ),
 	);
-	foreach ( snfcc_get_clubs_ordered() as $club ) {
-		$items[] = array(
-			'url'   => snfcc_get_club_url( $club['slug'] ),
-			'label' => $club['title'],
-		);
-	}
-	$items[] = array( 'url' => snfcc_get_page_url( 'reciprocity' ), 'label' => __( 'Reciprocity', 'snf-club-circuit' ) );
-	$items[] = array( 'url' => snfcc_get_page_url( 'inquire' ), 'label' => __( 'Inquire', 'snf-club-circuit' ) );
 
 	foreach ( $items as $item ) {
 		printf(

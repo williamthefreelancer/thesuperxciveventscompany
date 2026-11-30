@@ -56,9 +56,6 @@ function snfcc_body_classes( $classes ) {
 	if ( is_front_page() ) {
 		$classes[] = 'snfcc-home';
 	}
-	if ( is_page_template( 'page-templates/template-club.php' ) ) {
-		$classes[] = 'snfcc-club';
-	}
 	return $classes;
 }
 add_filter( 'body_class', 'snfcc_body_classes' );

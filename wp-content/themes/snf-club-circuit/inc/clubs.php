@@ -119,20 +119,6 @@ function snfcc_get_club( $slug = '' ) {
 }
 
 /**
- * Permalink for a club page (by slug).
- *
- * @param string $slug Club slug.
- * @return string
- */
-function snfcc_get_club_url( $slug ) {
-	$page = get_page_by_path( $slug );
-	if ( $page instanceof WP_Post ) {
-		return get_permalink( $page );
-	}
-	return home_url( '/' . trailingslashit( $slug ) );
-}
-
-/**
  * Permalink helper for named circuit pages.
  *
  * @param string $slug Page slug.

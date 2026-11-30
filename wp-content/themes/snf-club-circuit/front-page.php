@@ -18,8 +18,8 @@ get_header();
 			'lede'      => __( 'Private events for highly probable principals — credentials that travel across four reciprocal clubs.', 'snf-club-circuit' ),
 			'image'     => snfcc_asset_uri( 'assets/images/events/home-hero.webp' ),
 			'image_alt' => '',
-			'cta_label' => __( 'View the clubs', 'snf-club-circuit' ),
-			'cta_url'   => '#clubs',
+			'cta_label' => __( 'Inquire', 'snf-club-circuit' ),
+			'cta_url'   => snfcc_get_page_url( 'inquire' ),
 		)
 	);
 	?>
@@ -47,15 +47,15 @@ get_header();
 	<section class="snfcc-section">
 		<div class="snfcc-frame">
 			<div class="snfcc-section__head">
-				<p class="snfcc-section__eyebrow"><?php esc_html_e( 'How it works', 'snf-club-circuit' ); ?></p>
-				<h2 class="snfcc-section__title snfcc-display"><?php esc_html_e( 'Reciprocity on the circuit', 'snf-club-circuit' ); ?></h2>
+				<p class="snfcc-section__eyebrow"><?php esc_html_e( 'Closed circuit', 'snf-club-circuit' ); ?></p>
+				<h2 class="snfcc-section__title snfcc-display"><?php esc_html_e( 'Request consideration', 'snf-club-circuit' ); ?></h2>
 				<p class="snfcc-section__lede">
 					<?php esc_html_e( 'One membership standard. Credentials that clear the desk from club to club — not a public guestlist.', 'snf-club-circuit' ); ?>
 				</p>
 			</div>
 			<p>
-				<a class="snfcc-btn" href="<?php echo esc_url( snfcc_get_page_url( 'reciprocity' ) ); ?>">
-					<?php esc_html_e( 'Read reciprocity', 'snf-club-circuit' ); ?>
+				<a class="snfcc-btn snfcc-btn--solid" href="<?php echo esc_url( snfcc_get_page_url( 'inquire' ) ); ?>">
+					<?php esc_html_e( 'Inquire', 'snf-club-circuit' ); ?>
 				</a>
 			</p>
 		</div>

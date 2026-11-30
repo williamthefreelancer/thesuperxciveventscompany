@@ -13,9 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Create circuit pages, assign templates, set front page, build menus.
  */
 function snfcc_seed_on_switch() {
-	$club_template        = 'page-templates/template-club.php';
-	$reciprocity_template = 'page-templates/template-reciprocity.php';
-	$inquire_template     = 'page-templates/template-inquire.php';
+	$inquire_template = 'page-templates/template-inquire.php';
 
 	$pages = array(
 		'home' => array(
@@ -23,25 +21,12 @@ function snfcc_seed_on_switch() {
 			'content'  => '',
 			'template' => '',
 		),
-		'reciprocity' => array(
-			'title'    => __( 'Reciprocity', 'snf-club-circuit' ),
-			'content'  => '',
-			'template' => $reciprocity_template,
-		),
 		'inquire' => array(
 			'title'    => __( 'Inquire', 'snf-club-circuit' ),
 			'content'  => '',
 			'template' => $inquire_template,
 		),
 	);
-
-	foreach ( snfcc_get_clubs() as $slug => $club ) {
-		$pages[ $slug ] = array(
-			'title'    => $club['title'],
-			'content'  => '',
-			'template' => $club_template,
-		);
-	}
 
 	$ids = array();
 	foreach ( $pages as $slug => $data ) {
@@ -93,49 +78,31 @@ function snfcc_seed_menus( $ids ) {
 	$primary_id = snfcc_ensure_menu( 'SNF Club Primary', 'primary' );
 	$footer_id  = snfcc_ensure_menu( 'SNF Club Footer', 'footer' );
 
+	$nav_slugs = array(
+		'home'    => __( 'Home', 'snf-club-circuit' ),
+		'inquire' => __( 'Inquire', 'snf-club-circuit' ),
+	);
+
 	if ( $primary_id ) {
 		snfcc_clear_menu_items( $primary_id );
-
-		if ( ! empty( $ids['home'] ) ) {
-			snfcc_add_menu_page_item( $primary_id, $ids['home'], __( 'Home', 'snf-club-circuit' ), 1 );
-		}
-
-		$order = 2;
-		foreach ( snfcc_get_clubs_ordered() as $club ) {
-			$slug = $club['slug'];
+		$order = 1;
+		foreach ( $nav_slugs as $slug => $title ) {
 			if ( empty( $ids[ $slug ] ) ) {
 				continue;
 			}
-			snfcc_add_menu_page_item( $primary_id, $ids[ $slug ], $club['title'], $order );
+			snfcc_add_menu_page_item( $primary_id, $ids[ $slug ], $title, $order );
 			++$order;
-		}
-
-		if ( ! empty( $ids['reciprocity'] ) ) {
-			snfcc_add_menu_page_item( $primary_id, $ids['reciprocity'], __( 'Reciprocity', 'snf-club-circuit' ), $order );
-			++$order;
-		}
-		if ( ! empty( $ids['inquire'] ) ) {
-			snfcc_add_menu_page_item( $primary_id, $ids['inquire'], __( 'Inquire', 'snf-club-circuit' ), $order );
 		}
 	}
 
 	if ( $footer_id ) {
 		snfcc_clear_menu_items( $footer_id );
 		$order = 1;
-		foreach ( array( 'reciprocity', 'inquire' ) as $slug ) {
+		foreach ( $nav_slugs as $slug => $title ) {
 			if ( empty( $ids[ $slug ] ) ) {
 				continue;
 			}
-			$title = 'reciprocity' === $slug ? __( 'Reciprocity', 'snf-club-circuit' ) : __( 'Inquire', 'snf-club-circuit' );
 			snfcc_add_menu_page_item( $footer_id, $ids[ $slug ], $title, $order );
-			++$order;
-		}
-		foreach ( snfcc_get_clubs_ordered() as $club ) {
-			$slug = $club['slug'];
-			if ( empty( $ids[ $slug ] ) ) {
-				continue;
-			}
-			snfcc_add_menu_page_item( $footer_id, $ids[ $slug ], $club['title'], $order );
 			++$order;
 		}
 	}
