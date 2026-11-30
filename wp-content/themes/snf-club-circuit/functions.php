@@ -9,13 +9,32 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SNFCC_VERSION', '1.0.0' );
+define( 'SNFCC_VERSION', '1.1.0' );
 define( 'SNFCC_DIR', get_template_directory() );
 define( 'SNFCC_URI', get_template_directory_uri() );
 
 require_once SNFCC_DIR . '/inc/clubs.php';
 require_once SNFCC_DIR . '/inc/setup.php';
 require_once SNFCC_DIR . '/inc/seed.php';
+
+/**
+ * Load WooCommerce + membership foundation when WooCommerce is active.
+ * Called directly: theme functions.php loads after plugins_loaded.
+ */
+function snfcc_load_woocommerce_stack() {
+	if ( ! class_exists( 'WooCommerce' ) ) {
+		return;
+	}
+
+	require_once SNFCC_DIR . '/inc/woocommerce.php';
+	require_once SNFCC_DIR . '/inc/membership/helpers.php';
+	require_once SNFCC_DIR . '/inc/membership/product.php';
+	require_once SNFCC_DIR . '/inc/membership/lifecycle.php';
+	require_once SNFCC_DIR . '/inc/membership/account.php';
+	require_once SNFCC_DIR . '/inc/membership/cron.php';
+	require_once SNFCC_DIR . '/inc/membership/seed.php';
+}
+snfcc_load_woocommerce_stack();
 
 /**
  * Enqueue front-end assets.
@@ -55,6 +74,9 @@ function snfcc_body_classes( $classes ) {
 	$classes[] = 'snfcc';
 	if ( is_front_page() ) {
 		$classes[] = 'snfcc-home';
+	}
+	if ( function_exists( 'is_checkout' ) && ( is_checkout() || is_cart() || is_account_page() || is_woocommerce() ) ) {
+		$classes[] = 'snfcc-wc';
 	}
 	return $classes;
 }
