@@ -20,6 +20,38 @@ define( 'SNFCC_MEMBERSHIP_ORDER_ID', '_snfcc_membership_order_id' );
 define( 'SNFCC_MEMBERSHIP_REMINDERS', '_snfcc_membership_reminders_sent' );
 define( 'SNFCC_PRODUCT_IS_MEMBERSHIP', '_snfcc_is_membership' );
 define( 'SNFCC_PRODUCT_DURATION_DAYS', '_snfcc_membership_duration_days' );
+define( 'SNFCC_HOME_CLUB', '_snfcc_home_club' );
+
+/**
+ * Stored home-club slug for a user.
+ *
+ * @param int $user_id User ID.
+ * @return string
+ */
+function snfcc_get_user_home_club_slug( $user_id = 0 ) {
+	$user_id = absint( $user_id ? $user_id : get_current_user_id() );
+	if ( ! $user_id ) {
+		return '';
+	}
+	return sanitize_title( (string) get_user_meta( $user_id, SNFCC_HOME_CLUB, true ) );
+}
+
+/**
+ * Resolve the member's home club (falls back to first circuit club).
+ *
+ * @param int $user_id User ID.
+ * @return array<string, mixed>|null
+ */
+function snfcc_get_user_home_club( $user_id = 0 ) {
+	$slug = snfcc_get_user_home_club_slug( $user_id );
+	$club = $slug ? snfcc_get_club( $slug ) : null;
+	if ( $club ) {
+		return $club;
+	}
+
+	$clubs = snfcc_get_clubs_ordered();
+	return ! empty( $clubs[0] ) ? $clubs[0] : null;
+}
 
 /**
  * Whether a product is flagged as a membership product.

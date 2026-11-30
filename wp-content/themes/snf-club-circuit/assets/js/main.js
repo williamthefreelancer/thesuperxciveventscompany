@@ -29,6 +29,30 @@
     });
   }
 
+  const accountNav = document.querySelector(".snfcc-wc-account__nav");
+  if (accountNav) {
+    accountNav.querySelectorAll(".snfcc-wc-account__nav-toggle").forEach((button) => {
+      button.addEventListener("click", () => {
+        const expanded = button.getAttribute("aria-expanded") === "true";
+        const controls = button.getAttribute("aria-controls");
+        const submenu = controls ? document.getElementById(controls) : null;
+        const item = button.closest(".snfcc-wc-account__nav-item--has-children");
+
+        button.setAttribute("aria-expanded", String(!expanded));
+        if (submenu) {
+          if (expanded) {
+            submenu.setAttribute("hidden", "");
+          } else {
+            submenu.removeAttribute("hidden");
+          }
+        }
+        if (item) {
+          item.classList.toggle("is-open", !expanded);
+        }
+      });
+    });
+  }
+
   if ("IntersectionObserver" in window && revealItems.length) {
     const observer = new IntersectionObserver(
       (entries) => {

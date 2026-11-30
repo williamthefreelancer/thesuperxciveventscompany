@@ -1,6 +1,6 @@
 <?php
 /**
- * My Account membership endpoint.
+ * My Account endpoints, menu, and club portal pages.
  *
  * @package SNF_Club_Circuit
  */
@@ -10,86 +10,255 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Register rewrite endpoint.
+ * Custom My Account endpoints (slug => label).
+ *
+ * @return array<string, string>
  */
-function snfcc_register_membership_endpoint() {
-	add_rewrite_endpoint( 'membership', EP_ROOT | EP_PAGES );
+function snfcc_get_account_endpoints() {
+	return array(
+		'club-events'       => __( 'Club events', 'snf-club-circuit' ),
+		'member-directory'  => __( 'Member directory', 'snf-club-circuit' ),
+		'messages'          => __( 'Messages', 'snf-club-circuit' ),
+		'find-clubs'        => __( 'Find Other Clubs', 'snf-club-circuit' ),
+		'billing'           => __( 'Billing', 'snf-club-circuit' ),
+		'membership'        => __( 'Membership', 'snf-club-circuit' ),
+	);
 }
-add_action( 'init', 'snfcc_register_membership_endpoint' );
+
+/**
+ * Register rewrite endpoints.
+ */
+function snfcc_register_account_endpoints() {
+	foreach ( array_keys( snfcc_get_account_endpoints() ) as $endpoint ) {
+		add_rewrite_endpoint( $endpoint, EP_ROOT | EP_PAGES );
+	}
+}
+add_action( 'init', 'snfcc_register_account_endpoints' );
 
 /**
  * Flush rewrites once after endpoint registration.
  */
-function snfcc_maybe_flush_membership_rewrites() {
-	if ( get_option( 'snfcc_membership_endpoint_flushed' ) === SNFCC_VERSION ) {
+function snfcc_maybe_flush_account_rewrites() {
+	if ( get_option( 'snfcc_account_endpoints_flushed' ) === SNFCC_VERSION ) {
 		return;
 	}
 	flush_rewrite_rules( false );
-	update_option( 'snfcc_membership_endpoint_flushed', SNFCC_VERSION, false );
+	update_option( 'snfcc_account_endpoints_flushed', SNFCC_VERSION, false );
+	delete_option( 'snfcc_membership_endpoint_flushed' );
 }
-add_action( 'init', 'snfcc_maybe_flush_membership_rewrites', 99 );
+add_action( 'init', 'snfcc_maybe_flush_account_rewrites', 99 );
 
 /**
- * Add Membership to My Account menu.
+ * Query vars for custom endpoints.
+ *
+ * @param array $vars Query vars.
+ * @return array
+ */
+function snfcc_account_query_vars( $vars ) {
+	foreach ( array_keys( snfcc_get_account_endpoints() ) as $endpoint ) {
+		$vars[] = $endpoint;
+	}
+	return $vars;
+}
+add_filter( 'woocommerce_get_query_vars', 'snfcc_account_query_vars' );
+
+/**
+ * Flat WooCommerce account menu (used for URL helpers / fallbacks).
  *
  * @param array $items Menu items.
  * @return array
  */
 function snfcc_account_menu_items( $items ) {
-	$new = array();
-	foreach ( $items as $key => $label ) {
-		$new[ $key ] = $label;
-		if ( 'dashboard' === $key ) {
-			$new['membership'] = __( 'Membership', 'snf-club-circuit' );
-		}
-	}
-	if ( ! isset( $new['membership'] ) ) {
-		$new['membership'] = __( 'Membership', 'snf-club-circuit' );
-	}
-	return $new;
+	$custom = array(
+		'dashboard'        => __( 'My Dashboard', 'snf-club-circuit' ),
+		'club-events'      => __( 'Club events', 'snf-club-circuit' ),
+		'member-directory' => __( 'Member directory', 'snf-club-circuit' ),
+		'messages'         => __( 'Messages', 'snf-club-circuit' ),
+		'find-clubs'       => __( 'Find Other Clubs', 'snf-club-circuit' ),
+		'billing'          => __( 'Billing', 'snf-club-circuit' ),
+		'edit-account'     => __( 'My Profile', 'snf-club-circuit' ),
+	);
+
+	$logout = isset( $items['customer-logout'] ) ? array( 'customer-logout' => $items['customer-logout'] ) : array();
+
+	return array_merge( $custom, $logout );
 }
 add_filter( 'woocommerce_account_menu_items', 'snfcc_account_menu_items' );
 
 /**
- * Query var for membership endpoint.
+ * Nested account navigation for the custom template.
  *
- * @param array $vars Query vars.
- * @return array
+ * @return array<int, array<string, mixed>>
  */
-function snfcc_membership_query_vars( $vars ) {
-	$vars[] = 'membership';
-	return $vars;
+function snfcc_get_account_nav_tree() {
+	$club_slug  = snfcc_get_user_home_club_slug( get_current_user_id() );
+	$club       = $club_slug ? snfcc_get_club( $club_slug ) : null;
+	$club_label = ( $club && ! empty( $club['title'] ) ) ? $club['title'] : __( 'My Club', 'snf-club-circuit' );
+
+	return array(
+		array(
+			'endpoint' => 'dashboard',
+			'label'    => __( 'My Dashboard', 'snf-club-circuit' ),
+		),
+		array(
+			'endpoint' => 'club',
+			'label'    => $club_label,
+			'children' => array(
+				array(
+					'endpoint' => 'club-events',
+					'label'    => __( 'Club events', 'snf-club-circuit' ),
+				),
+				array(
+					'endpoint' => 'member-directory',
+					'label'    => __( 'Member directory', 'snf-club-circuit' ),
+				),
+			),
+		),
+		array(
+			'endpoint' => 'messages',
+			'label'    => __( 'Messages', 'snf-club-circuit' ),
+		),
+		array(
+			'endpoint' => 'find-clubs',
+			'label'    => __( 'Find Other Clubs', 'snf-club-circuit' ),
+		),
+		array(
+			'endpoint' => 'billing',
+			'label'    => __( 'Billing', 'snf-club-circuit' ),
+		),
+		array(
+			'endpoint' => 'edit-account',
+			'label'    => __( 'My Profile', 'snf-club-circuit' ),
+		),
+		array(
+			'endpoint' => 'customer-logout',
+			'label'    => __( 'Log out', 'woocommerce' ),
+		),
+	);
 }
-add_filter( 'woocommerce_get_query_vars', 'snfcc_membership_query_vars' );
 
 /**
- * Render membership endpoint content.
+ * Whether an account endpoint (or any of its children) is current.
+ *
+ * @param array $item Nav item.
+ * @return bool
  */
-function snfcc_account_membership_content() {
-	$template = SNFCC_DIR . '/woocommerce/myaccount/membership.php';
-	if ( file_exists( $template ) ) {
-		include $template;
-		return;
+function snfcc_is_account_nav_item_current( $item ) {
+	$endpoint = isset( $item['endpoint'] ) ? $item['endpoint'] : '';
+
+	if ( ! empty( $item['children'] ) && is_array( $item['children'] ) ) {
+		foreach ( $item['children'] as $child ) {
+			if ( snfcc_is_account_nav_item_current( $child ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
-	$user_id    = get_current_user_id();
-	$membership = snfcc_get_membership( $user_id );
-	echo '<p>' . esc_html__( 'Membership details are unavailable.', 'snf-club-circuit' ) . '</p>';
-	unset( $membership );
+	if ( 'club' === $endpoint ) {
+		return false;
+	}
+
+	if ( 'billing' === $endpoint ) {
+		foreach ( array( 'billing', 'membership', 'orders', 'payment-methods', 'edit-address' ) as $related ) {
+			if ( is_wc_endpoint_url( $related ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	if ( function_exists( 'wc_is_current_account_menu_item' ) ) {
+		return wc_is_current_account_menu_item( $endpoint );
+	}
+
+	return is_wc_endpoint_url( $endpoint );
 }
-add_action( 'woocommerce_account_membership_endpoint', 'snfcc_account_membership_content' );
 
 /**
- * Highlight membership menu item classes.
+ * Highlight menu item classes for custom endpoints.
  *
  * @param array  $classes Classes.
  * @param string $endpoint Endpoint.
  * @return array
  */
-function snfcc_membership_menu_item_classes( $classes, $endpoint ) {
-	if ( 'membership' === $endpoint && is_wc_endpoint_url( 'membership' ) ) {
+function snfcc_account_menu_item_classes( $classes, $endpoint ) {
+	$custom = array_keys( snfcc_get_account_endpoints() );
+	if ( in_array( $endpoint, $custom, true ) && is_wc_endpoint_url( $endpoint ) ) {
 		$classes[] = 'is-active';
 	}
 	return $classes;
 }
-add_filter( 'woocommerce_account_menu_item_classes', 'snfcc_membership_menu_item_classes', 10, 2 );
+add_filter( 'woocommerce_account_menu_item_classes', 'snfcc_account_menu_item_classes', 10, 2 );
+
+/**
+ * Render a custom account endpoint template when present.
+ *
+ * @param string $endpoint Endpoint slug.
+ */
+function snfcc_render_account_endpoint( $endpoint ) {
+	$template = SNFCC_DIR . '/woocommerce/myaccount/' . $endpoint . '.php';
+	if ( file_exists( $template ) ) {
+		include $template;
+		return;
+	}
+	echo '<p>' . esc_html__( 'This page is unavailable.', 'snf-club-circuit' ) . '</p>';
+}
+
+/**
+ * Bind endpoint content callbacks.
+ */
+function snfcc_register_account_endpoint_content() {
+	foreach ( array_keys( snfcc_get_account_endpoints() ) as $endpoint ) {
+		add_action(
+			'woocommerce_account_' . $endpoint . '_endpoint',
+			static function () use ( $endpoint ) {
+				snfcc_render_account_endpoint( $endpoint );
+			}
+		);
+	}
+}
+snfcc_register_account_endpoint_content();
+
+/**
+ * Save home club from My Profile (edit-account).
+ *
+ * @param int $user_id User ID.
+ */
+function snfcc_save_account_home_club( $user_id ) {
+	if ( ! isset( $_POST['snfcc_home_club'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		return;
+	}
+
+	$slug = sanitize_title( wp_unslash( $_POST['snfcc_home_club'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+	if ( $slug && snfcc_get_club( $slug ) ) {
+		update_user_meta( $user_id, SNFCC_HOME_CLUB, $slug );
+		return;
+	}
+
+	delete_user_meta( $user_id, SNFCC_HOME_CLUB );
+}
+add_action( 'woocommerce_save_account_details', 'snfcc_save_account_home_club' );
+
+/**
+ * Home club field on My Profile.
+ */
+function snfcc_account_home_club_field() {
+	$user_id = get_current_user_id();
+	$current = snfcc_get_user_home_club_slug( $user_id );
+	$clubs   = snfcc_get_clubs_ordered();
+	?>
+	<p class="woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide snfcc-wc-home-club">
+		<label for="snfcc_home_club"><?php esc_html_e( 'Home club', 'snf-club-circuit' ); ?></label>
+		<select class="woocommerce-Input woocommerce-Input--select input-select" name="snfcc_home_club" id="snfcc_home_club">
+			<option value=""><?php esc_html_e( 'Select your club', 'snf-club-circuit' ); ?></option>
+			<?php foreach ( $clubs as $club ) : ?>
+				<option value="<?php echo esc_attr( $club['slug'] ); ?>" <?php selected( $current, $club['slug'] ); ?>>
+					<?php echo esc_html( $club['title'] ); ?>
+				</option>
+			<?php endforeach; ?>
+		</select>
+	</p>
+	<?php
+}
+add_action( 'woocommerce_edit_account_form', 'snfcc_account_home_club_field' );

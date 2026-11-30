@@ -19,6 +19,7 @@ $allowed_html = array(
 
 $membership = snfcc_get_membership( get_current_user_id() );
 $active     = snfcc_user_has_active_membership( get_current_user_id() );
+$club       = snfcc_get_user_home_club( get_current_user_id() );
 ?>
 
 <p class="snfcc-wc-account__hello">
@@ -33,6 +34,17 @@ $active     = snfcc_user_has_active_membership( get_current_user_id() );
 
 <div class="snfcc-wc-membership-summary">
 	<p class="snfcc-wc-eyebrow"><?php esc_html_e( 'Membership', 'snf-club-circuit' ); ?></p>
+	<?php if ( $club ) : ?>
+		<p>
+			<?php
+			printf(
+				/* translators: %s: club name */
+				esc_html__( 'Home club: %s', 'snf-club-circuit' ),
+				esc_html( $club['title'] )
+			);
+			?>
+		</p>
+	<?php endif; ?>
 	<?php if ( $active ) : ?>
 		<p>
 			<?php
@@ -49,23 +61,39 @@ $active     = snfcc_user_has_active_membership( get_current_user_id() );
 		<p><?php esc_html_e( 'No active membership on this account yet.', 'snf-club-circuit' ); ?></p>
 	<?php endif; ?>
 	<p>
-		<a class="snfcc-btn" href="<?php echo esc_url( wc_get_account_endpoint_url( 'membership' ) ); ?>">
-			<?php esc_html_e( 'View membership', 'snf-club-circuit' ); ?>
+		<a class="snfcc-btn" href="<?php echo esc_url( wc_get_account_endpoint_url( 'billing' ) ); ?>">
+			<?php esc_html_e( 'View billing', 'snf-club-circuit' ); ?>
 		</a>
 	</p>
 </div>
 
-<p>
-	<?php
-	$dashboard_desc = __( 'From your account dashboard you can view your <a href="%1$s">recent orders</a>, manage your <a href="%2$s">billing address</a>, and <a href="%3$s">edit your password and account details</a>.', 'woocommerce' );
-	printf(
-		wp_kses( $dashboard_desc, $allowed_html ),
-		esc_url( wc_get_endpoint_url( 'orders' ) ),
-		esc_url( wc_get_endpoint_url( 'edit-address' ) ),
-		esc_url( wc_get_endpoint_url( 'edit-account' ) )
-	);
-	?>
-</p>
+<ul class="snfcc-wc-dash-links">
+	<li>
+		<a href="<?php echo esc_url( wc_get_account_endpoint_url( 'club-events' ) ); ?>">
+			<?php esc_html_e( 'Club events', 'snf-club-circuit' ); ?>
+		</a>
+	</li>
+	<li>
+		<a href="<?php echo esc_url( wc_get_account_endpoint_url( 'member-directory' ) ); ?>">
+			<?php esc_html_e( 'Member directory', 'snf-club-circuit' ); ?>
+		</a>
+	</li>
+	<li>
+		<a href="<?php echo esc_url( wc_get_account_endpoint_url( 'messages' ) ); ?>">
+			<?php esc_html_e( 'Messages', 'snf-club-circuit' ); ?>
+		</a>
+	</li>
+	<li>
+		<a href="<?php echo esc_url( wc_get_account_endpoint_url( 'find-clubs' ) ); ?>">
+			<?php esc_html_e( 'Find Other Clubs', 'snf-club-circuit' ); ?>
+		</a>
+	</li>
+	<li>
+		<a href="<?php echo esc_url( wc_get_account_endpoint_url( 'edit-account' ) ); ?>">
+			<?php esc_html_e( 'My Profile', 'snf-club-circuit' ); ?>
+		</a>
+	</li>
+</ul>
 
 <?php
 do_action( 'woocommerce_account_dashboard' );
