@@ -153,13 +153,17 @@ jobs:
           "
 
       - name: Install shared XCIV SSO secret (mu-plugin)
-        if: ${{ (github.event.inputs.dry_run || 'false') != 'true' && secrets.SNFCC_XCIV_SSO_SECRET != '' }}
+        if: ${{ (github.event.inputs.dry_run || 'false') != 'true' }}
         env:
           SSHPASS: ${{ secrets.DH_SSH_PASSWORD }}
           DH_WEB_ROOT: ${{ secrets.DH_WEB_ROOT }}
           SNFCC_XCIV_SSO_SECRET: ${{ secrets.SNFCC_XCIV_SSO_SECRET }}
         run: |
           set -euo pipefail
+          if [ -z "${SNFCC_XCIV_SSO_SECRET:-}" ]; then
+            echo "SNFCC_XCIV_SSO_SECRET not set — skipping mu-plugin install."
+            exit 0
+          fi
           STAGE=$(mktemp -d)
           {
             echo '<?php'
