@@ -57,23 +57,8 @@ $renew_url  = snfcc_get_membership_renew_url();
 	</section>
 
 	<section class="snfcc-portal-rail__block">
-		<p class="snfcc-wc-eyebrow"><?php esc_html_e( 'Quick links', 'snf-club-circuit' ); ?></p>
+		<p class="snfcc-wc-eyebrow"><?php esc_html_e( 'Profile', 'snf-club-circuit' ); ?></p>
 		<ul class="snfcc-portal-rail__links">
-			<li>
-				<a href="<?php echo esc_url( wc_get_account_endpoint_url( 'club-events' ) ); ?>">
-					<?php esc_html_e( 'Club events', 'snf-club-circuit' ); ?>
-				</a>
-			</li>
-			<li>
-				<a href="<?php echo esc_url( wc_get_account_endpoint_url( 'messages' ) ); ?>">
-					<?php esc_html_e( 'Messages', 'snf-club-circuit' ); ?>
-				</a>
-			</li>
-			<li>
-				<a href="<?php echo esc_url( wc_get_account_endpoint_url( 'find-clubs' ) ); ?>">
-					<?php esc_html_e( 'Find clubs', 'snf-club-circuit' ); ?>
-				</a>
-			</li>
 			<li>
 				<a href="<?php echo esc_url( wc_get_account_endpoint_url( 'edit-account' ) ); ?>">
 					<?php esc_html_e( 'Edit profile', 'snf-club-circuit' ); ?>

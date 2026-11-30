@@ -71,6 +71,11 @@ add_action( 'woocommerce_after_main_content', 'snfcc_woocommerce_wrapper_end', 1
 remove_action( 'woocommerce_sidebar', 'woocommerce_get_sidebar', 10 );
 
 /**
+ * Drop storefront breadcrumbs — theme pages use their own titles.
+ */
+remove_action( 'woocommerce_before_main_content', 'woocommerce_breadcrumb', 20 );
+
+/**
  * Prefer virtual products at checkout: disable shipping by default for membership storefront.
  *
  * @param bool $enabled Whether shipping is enabled.

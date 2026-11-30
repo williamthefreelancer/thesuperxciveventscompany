@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SNFCC_VERSION', '1.3.0' );
+define( 'SNFCC_VERSION', '1.3.4' );
 define( 'SNFCC_DIR', get_template_directory() );
 define( 'SNFCC_URI', get_template_directory_uri() );
 
@@ -79,7 +79,8 @@ function snfcc_body_classes( $classes ) {
 		$classes[] = 'snfcc-wc';
 	}
 	if ( function_exists( 'snfcc_is_account_portal' ) && snfcc_is_account_portal() ) {
-		$classes[] = 'snfcc-portal';
+		// Distinct from .snfcc-portal layout shell — body must not share that class.
+		$classes[] = 'snfcc-is-portal';
 	}
 	return $classes;
 }

@@ -4,6 +4,12 @@
   padding: calc(var(--snfcc-header-h) + 2.5rem) 0 var(--snfcc-space-y);
 }
 
+/* Portal + checkout need full frame — not the prose reading measure */
+.snfcc-woocommerce .entry-content {
+  max-width: none;
+  color: inherit;
+}
+
 .snfcc-wc-eyebrow {
   margin: 0 0 0.5rem;
   font-size: 0.72rem;
@@ -173,39 +179,71 @@
   width: min(100% - (var(--snfcc-space-x) * 2), 78rem);
 }
 
-body.snfcc-portal .snfcc-header {
+body.snfcc-is-portal .snfcc-header {
   background: var(--snfcc-surface-strong);
   border-bottom-color: var(--snfcc-border);
   backdrop-filter: blur(10px);
 }
 
-body.snfcc-portal .snfcc-header__actions .snfcc-btn,
-body.snfcc-portal .snfcc-nav {
+body.snfcc-is-portal .snfcc-header__actions .snfcc-btn,
+body.snfcc-is-portal .snfcc-nav {
   display: none;
 }
 
-body.snfcc-portal .snfcc-footer {
+body.snfcc-is-portal .snfcc-footer {
   border-top: 1px solid var(--snfcc-border);
   margin-top: 0;
 }
 
-body.snfcc-portal .snfcc-footer__lede {
+body.snfcc-is-portal .snfcc-footer__lede {
   display: none;
 }
 
-body.snfcc-portal .snfcc-woocommerce {
+body.snfcc-is-portal .snfcc-woocommerce {
   padding-top: calc(var(--snfcc-header-h) + 1.25rem);
   padding-bottom: 5.5rem;
 }
 
 @media (min-width: 900px) {
-  body.snfcc-portal .snfcc-woocommerce {
+  body.snfcc-is-portal .snfcc-woocommerce {
     padding-bottom: var(--snfcc-space-y);
   }
 }
 
+/* Keep header mark sized even when WooCommerce resets images */
+.woocommerce-page .snfcc-header .snfcc-brand__logo,
+.woocommerce .snfcc-header .snfcc-brand__logo {
+  height: 1.35rem;
+  max-height: 1.35rem;
+  width: auto;
+  max-width: 13rem;
+}
+
+@media (min-width: 720px) {
+  .woocommerce-page .snfcc-header .snfcc-brand__logo,
+  .woocommerce .snfcc-header .snfcc-brand__logo {
+    height: 1.5rem;
+    max-height: 1.5rem;
+    max-width: 14.5rem;
+  }
+}
+
+.woocommerce-breadcrumb {
+  display: none;
+}
+
+body.woocommerce-account .snfcc-footer__brand {
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+}
+
+body.woocommerce-account:not(.snfcc-is-portal) .snfcc-woocommerce {
+  min-height: calc(100vh - var(--snfcc-header-h) - 12rem);
+}
+
 .snfcc-wc-account--login {
   max-width: 28rem;
+  margin-inline: auto;
 }
 
 /* Logged-out My Account login */
@@ -502,6 +540,12 @@ body.snfcc-portal .snfcc-woocommerce {
 
 .snfcc-wc-account__content {
   min-width: 0;
+}
+
+.snfcc-portal-home__lede {
+  margin: 0 0 1.5rem;
+  color: var(--snfcc-ink-muted);
+  max-width: 36rem;
 }
 
 .snfcc-portal-home__identity {

@@ -24,10 +24,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<a class="snfcc-brand" href="<?php echo esc_url( home_url( '/' ) ); ?>">
 			<img
 				class="snfcc-brand__logo"
-				src="<?php echo esc_url( snfcc_asset_uri( 'assets/icons/the-super-xciv-platform-holdings-logo.svg' ) ); ?>"
+				src="<?php echo esc_url( snfcc_asset_uri( 'assets/icons/logo-white.svg' ) ); ?>"
 				alt="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>"
-				width="327"
-				height="356"
+				width="209"
+				height="20"
 				decoding="async"
 			>
 		</a>

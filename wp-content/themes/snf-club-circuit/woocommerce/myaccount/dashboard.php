@@ -2,51 +2,22 @@
 /**
  * Custom My Account dashboard — portal home.
  *
+ * Identity + membership live in the right rail; this view is action-focused.
+ *
  * @see https://woocommerce.com/document/template-structure/
  * @package SNF_Club_Circuit
- * @version 4.4.0
+ * @version 4.4.1
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-
-$membership = snfcc_get_membership( get_current_user_id() );
-$active     = snfcc_user_has_active_membership( get_current_user_id() );
-$club       = snfcc_get_user_home_club( get_current_user_id() );
-$avatar     = get_avatar( get_current_user_id(), 72, '', $current_user->display_name, array( 'class' => 'snfcc-portal-home__avatar' ) );
 ?>
 
 <section class="snfcc-portal-home">
-	<div class="snfcc-portal-home__identity">
-		<?php echo $avatar; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-		<div>
-			<p class="snfcc-wc-eyebrow"><?php esc_html_e( 'Welcome back', 'snf-club-circuit' ); ?></p>
-			<p class="snfcc-portal-home__name"><?php echo esc_html( $current_user->display_name ); ?></p>
-			<?php if ( $club ) : ?>
-				<p class="snfcc-portal-home__club"><?php echo esc_html( $club['title'] ); ?></p>
-			<?php endif; ?>
-		</div>
-	</div>
-
-	<div class="snfcc-portal-home__status">
-		<p class="snfcc-wc-eyebrow"><?php esc_html_e( 'Membership', 'snf-club-circuit' ); ?></p>
-		<?php if ( $active ) : ?>
-			<p>
-				<?php
-				printf(
-					/* translators: %s: expiry date */
-					esc_html__( 'Active through %s.', 'snf-club-circuit' ),
-					esc_html( snfcc_format_membership_date( $membership['expires_at'] ) )
-				);
-				?>
-			</p>
-		<?php elseif ( 'expired' === $membership['status'] ) : ?>
-			<p><?php esc_html_e( 'Your membership has expired. Renew to restore reciprocal access.', 'snf-club-circuit' ); ?></p>
-		<?php else : ?>
-			<p><?php esc_html_e( 'No active membership on this account yet.', 'snf-club-circuit' ); ?></p>
-		<?php endif; ?>
-	</div>
+	<p class="snfcc-portal-home__lede">
+		<?php esc_html_e( 'Your circuit shortcuts — events, members, messages, and reciprocal clubs.', 'snf-club-circuit' ); ?>
+	</p>
 
 	<ul class="snfcc-portal-stream">
 		<li class="snfcc-portal-stream__item">
@@ -87,8 +58,3 @@ $avatar     = get_avatar( get_current_user_id(), 72, '', $current_user->display_
 		</li>
 	</ul>
 </section>
-
-<?php
-do_action( 'woocommerce_account_dashboard' );
-do_action( 'woocommerce_before_my_account' );
-do_action( 'woocommerce_after_my_account' );
