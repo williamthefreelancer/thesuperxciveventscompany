@@ -24,7 +24,6 @@ $args = wp_parse_args(
 
 $selected = sanitize_title( (string) $args['selected'] );
 $plans    = snfcc_membership_plans_ordered();
-$annual   = snfcc_format_plan_money( SNFCC_PLAN_ANNUAL_PRICE );
 $event    = snfcc_format_plan_money( SNFCC_PLAN_EVENT_PRICE );
 ?>
 <section class="snfcc-plans" aria-label="<?php esc_attr_e( 'Membership plans', 'snf-club-circuit' ); ?>">
@@ -34,9 +33,8 @@ $event    = snfcc_format_plan_money( SNFCC_PLAN_EVENT_PRICE );
 		<p class="snfcc-plans__lede">
 			<?php
 			printf(
-				/* translators: 1: annual price, 2: event price */
-				esc_html__( 'Each plan is one reciprocal desk. Membership is %1$s per year. Events are %2$s per gathering.', 'snf-club-circuit' ),
-				esc_html( $annual ),
+				/* translators: %s: event price */
+				esc_html__( 'Each plan is one reciprocal desk. Backways & Meet Market $1,000 / year · Regions $3,000 / year · Interstate $5,000 / year. Events are %s per gathering.', 'snf-club-circuit' ),
 				esc_html( $event )
 			);
 			?>

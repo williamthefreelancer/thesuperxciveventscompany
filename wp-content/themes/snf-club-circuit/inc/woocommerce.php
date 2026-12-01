@@ -230,6 +230,115 @@ function snfcc_membership_hold_checkout_fields( $fields ) {
 add_filter( 'woocommerce_checkout_fields', 'snfcc_membership_hold_checkout_fields', 30 );
 
 /**
+ * Persist selected plan into the WooCommerce session.
+ *
+ * @param string $plan_id Plan id.
+ */
+function snfcc_set_selected_plan( $plan_id ) {
+	$plan_id = sanitize_title( (string) $plan_id );
+	if ( ! snfcc_get_membership_plan( $plan_id ) || ! function_exists( 'WC' ) || ! WC()->session ) {
+		return;
+	}
+	WC()->session->set( 'snfcc_selected_plan', $plan_id );
+}
+
+/**
+ * Selected plan id from session, request, or empty.
+ *
+ * @return string
+ */
+function snfcc_get_selected_plan_id() {
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.NonceVerification.Recommended
+	if ( isset( $_POST['snfcc_plan_choice'] ) ) {
+		$from_post = sanitize_title( wp_unslash( (string) $_POST['snfcc_plan_choice'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		if ( snfcc_get_membership_plan( $from_post ) ) {
+			return $from_post;
+		}
+	}
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	if ( isset( $_GET['plan'] ) ) {
+		$from_get = sanitize_title( wp_unslash( (string) $_GET['plan'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( snfcc_get_membership_plan( $from_get ) ) {
+			return $from_get;
+		}
+	}
+	if ( function_exists( 'WC' ) && WC()->session ) {
+		$from_session = sanitize_title( (string) WC()->session->get( 'snfcc_selected_plan', '' ) );
+		if ( snfcc_get_membership_plan( $from_session ) ) {
+			return $from_session;
+		}
+	}
+	return '';
+}
+
+/**
+ * Capture plan deep-links / checkout posts into session.
+ */
+function snfcc_capture_selected_plan() {
+	if ( is_admin() || ! function_exists( 'WC' ) ) {
+		return;
+	}
+	$plan_id = snfcc_get_selected_plan_id();
+	if ( $plan_id ) {
+		snfcc_set_selected_plan( $plan_id );
+	}
+}
+add_action( 'template_redirect', 'snfcc_capture_selected_plan', 15 );
+
+/**
+ * Capture plan from checkout AJAX refresh payload.
+ *
+ * @param string $posted_data Serialized checkout fields.
+ */
+function snfcc_capture_selected_plan_from_checkout_ajax( $posted_data ) {
+	if ( ! is_string( $posted_data ) || $posted_data === '' ) {
+		return;
+	}
+	parse_str( $posted_data, $data );
+	if ( empty( $data['snfcc_plan_choice'] ) ) {
+		return;
+	}
+	snfcc_set_selected_plan( (string) $data['snfcc_plan_choice'] );
+}
+add_action( 'woocommerce_checkout_update_order_review', 'snfcc_capture_selected_plan_from_checkout_ajax', 5 );
+
+/**
+ * Price the membership cart line from the selected plan.
+ *
+ * @param WC_Cart $cart Cart.
+ */
+function snfcc_apply_plan_price_to_cart( $cart ) {
+	if ( is_admin() && ! defined( 'DOING_AJAX' ) ) {
+		return;
+	}
+	if ( ! $cart instanceof WC_Cart ) {
+		return;
+	}
+
+	$plan_id = snfcc_get_selected_plan_id();
+	$amount  = (float) snfcc_plan_annual_amount( $plan_id );
+	if ( $amount <= 0 ) {
+		return;
+	}
+
+	$product_id = absint( get_option( 'snfcc_membership_product_id' ) );
+	if ( ! $product_id ) {
+		return;
+	}
+
+	foreach ( $cart->get_cart() as $item ) {
+		if ( empty( $item['data'] ) || ! ( $item['data'] instanceof WC_Product ) ) {
+			continue;
+		}
+		if ( (int) $item['product_id'] !== $product_id ) {
+			continue;
+		}
+		$item['data']->set_price( $amount );
+	}
+}
+add_action( 'woocommerce_before_calculate_totals', 'snfcc_apply_plan_price_to_cart', 20 );
+
+/**
  * Ensure membership product is in cart when opening cart or checkout.
  */
 function snfcc_ensure_membership_in_cart() {

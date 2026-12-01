@@ -56,7 +56,7 @@ $steps = array(
 			?>
 		</h1>
 		<p class="snfcc-checkout-panel__lede">
-			<?php esc_html_e( 'Four reciprocal plans at $1,000 per year · $250 per event. Card held for desk review — charged only if approved.', 'snf-club-circuit' ); ?>
+			<?php esc_html_e( 'Backways & Meet Market $1,000 / year · Regions $3,000 · Interstate $5,000 · $250 per event. Card held for desk review — charged only if approved.', 'snf-club-circuit' ); ?>
 		</p>
 	</header>
 
@@ -200,7 +200,7 @@ $steps = array(
 							<?php esc_html_e( 'Billing for your application', 'snf-club-circuit' ); ?>
 						</h2>
 						<p class="snfcc-checkout-panel__lede">
-							<?php esc_html_e( 'Authorize your card for $1,000 annual membership review. Application stays on hold for at least two weeks — charged only if approved.', 'snf-club-circuit' ); ?>
+							<?php esc_html_e( 'Authorize your card for the selected plan’s annual dues. Application stays on hold for at least two weeks — charged only if approved.', 'snf-club-circuit' ); ?>
 						</p>
 						<div class="snfcc-checkout-panel__fields snfcc-checkout-panel__fields--billing" data-checkout-billing-mount></div>
 						<div class="snfcc-checkout-panel__pay" data-checkout-pay-mount></div>
@@ -221,7 +221,7 @@ $steps = array(
 					<?php do_action( 'woocommerce_checkout_before_order_review_heading' ); ?>
 					<h2 id="order_review_heading" class="snfcc-display snfcc-wc-subtitle"><?php esc_html_e( 'Application summary', 'snf-club-circuit' ); ?></h2>
 					<p class="snfcc-checkout-panel__lede">
-						<?php esc_html_e( '$1,000 / year · $250 / event · desk review ≥ 14 days', 'snf-club-circuit' ); ?>
+						<?php esc_html_e( 'Plan dues authorize at checkout · $250 / event · desk review ≥ 14 days', 'snf-club-circuit' ); ?>
 					</p>
 					<?php do_action( 'woocommerce_checkout_before_order_review' ); ?>
 					<div id="order_review" class="woocommerce-checkout-review-order" data-checkout-order-review>

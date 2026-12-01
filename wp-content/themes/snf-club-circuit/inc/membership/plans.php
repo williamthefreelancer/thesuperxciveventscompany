@@ -10,9 +10,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Annual membership dues (USD).
+ * Base annual membership dues (USD) — Backways & Meet Market.
  */
 define( 'SNFCC_PLAN_ANNUAL_PRICE', '1000' );
+
+/**
+ * Regions annual dues (USD) — frequent in-region travel.
+ */
+define( 'SNFCC_PLAN_REGIONS_ANNUAL', '3000' );
+
+/**
+ * Interstate annual dues (USD) — constant city-to-city travel.
+ */
+define( 'SNFCC_PLAN_INTERSTATE_ANNUAL', '5000' );
 
 /**
  * Per-event seat price (USD).
@@ -54,7 +64,7 @@ function snfcc_membership_plans() {
 				__( 'Member seat pricing on regional salon / tavern gatherings', 'snf-club-circuit' ),
 				__( 'Built for frequent in-region road travel with your own car', 'snf-club-circuit' ),
 			),
-			'annual'      => SNFCC_PLAN_ANNUAL_PRICE,
+			'annual'      => SNFCC_PLAN_REGIONS_ANNUAL,
 			'event'       => SNFCC_PLAN_EVENT_PRICE,
 			'order'       => 2,
 		),
@@ -70,7 +80,7 @@ function snfcc_membership_plans() {
 				__( 'Member seat pricing on interstate corridor gatherings', 'snf-club-circuit' ),
 				__( 'For principals who travel often between cities with their own transport', 'snf-club-circuit' ),
 			),
-			'annual'      => SNFCC_PLAN_ANNUAL_PRICE,
+			'annual'      => SNFCC_PLAN_INTERSTATE_ANNUAL,
 			'event'       => SNFCC_PLAN_EVENT_PRICE,
 			'order'       => 3,
 		),
@@ -126,6 +136,20 @@ function snfcc_get_membership_plan( $plan_id = '' ) {
 	$plan_id = $plan_id ? sanitize_title( $plan_id ) : '';
 	$plans   = snfcc_membership_plans();
 	return isset( $plans[ $plan_id ] ) ? $plans[ $plan_id ] : null;
+}
+
+/**
+ * Annual price for a plan id (falls back to base annual).
+ *
+ * @param string $plan_id Plan id.
+ * @return string
+ */
+function snfcc_plan_annual_amount( $plan_id = '' ) {
+	$plan = snfcc_get_membership_plan( $plan_id );
+	if ( $plan && isset( $plan['annual'] ) ) {
+		return (string) $plan['annual'];
+	}
+	return SNFCC_PLAN_ANNUAL_PRICE;
 }
 
 /**

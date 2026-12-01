@@ -171,7 +171,7 @@ $is_home    = empty( $club['slug'] );
 				<p class="snfcc-section__eyebrow"><?php esc_html_e( 'Application', 'snf-club-circuit' ); ?></p>
 				<h2 class="snfcc-section__title snfcc-display"><?php esc_html_e( 'Start your application', 'snf-club-circuit' ); ?></h2>
 				<p class="snfcc-section__lede">
-					<?php esc_html_e( 'Four reciprocal plans — Backways, Regions, Interstate, and Meet Market. $1,000 per year · $250 per event. Card held for desk review until approved.', 'snf-club-circuit' ); ?>
+					<?php esc_html_e( 'Four reciprocal plans — Backways & Meet Market $1,000 / year · Regions $3,000 / year · Interstate $5,000 / year · $250 per event. Card held for desk review until approved.', 'snf-club-circuit' ); ?>
 				</p>
 			</div>
 			<div class="snfcc-inquiry__cta-actions">

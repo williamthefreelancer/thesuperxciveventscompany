@@ -138,6 +138,9 @@
     const selected = plan.options[plan.selectedIndex];
     const clubSlug = selected ? selected.getAttribute("data-club") || "" : "";
     club.value = clubSlug;
+    if (typeof jQuery !== "undefined") {
+      jQuery(document.body).trigger("update_checkout");
+    }
   };
 
   const validateInterests = () => {

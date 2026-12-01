@@ -17,7 +17,7 @@ do_action( 'woocommerce_before_cart' );
 		<p class="snfcc-wc-eyebrow"><?php esc_html_e( 'Application', 'snf-club-circuit' ); ?></p>
 		<h1 class="snfcc-display snfcc-wc-title"><?php esc_html_e( 'Start your application', 'snf-club-circuit' ); ?></h1>
 		<p class="snfcc-checkout-panel__lede">
-			<?php esc_html_e( 'Choose a reciprocal plan below. Annual membership is $1,000. Events are $250 each. Proceed to checkout to finish identity, interests, and billing.', 'snf-club-circuit' ); ?>
+			<?php esc_html_e( 'Choose a reciprocal plan below. Backways & Meet Market $1,000 / year · Regions $3,000 · Interstate $5,000 · events $250 each. Proceed to checkout to finish identity, plan, and billing.', 'snf-club-circuit' ); ?>
 		</p>
 	</header>
 
