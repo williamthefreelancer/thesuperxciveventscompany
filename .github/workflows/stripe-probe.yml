@@ -1,0 +1,38 @@
+﻿name: Stripe status probe
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq sshpass
+      - name: Probe
+        env:
+          SSHPASS: ${{ secrets.DH_SSH_PASSWORD }}
+          DH_SSH_KEY: ${{ secrets.DH_SSH_KEY }}
+          DH_SSH_HOST: ${{ secrets.DH_SSH_HOST }}
+          DH_SSH_USER: ${{ secrets.DH_SSH_USER }}
+          DH_WEB_ROOT: ${{ secrets.DH_WEB_ROOT }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          ssh-keyscan -H "$DH_SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
+          {
+            echo "Host dreamhost"
+            echo "  HostName $DH_SSH_HOST"
+            echo "  User $DH_SSH_USER"
+            echo "  StrictHostKeyChecking accept-new"
+          } > ~/.ssh/config
+          if [ -n "${DH_SSH_KEY:-}" ]; then
+            echo "$DH_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+            chmod 600 ~/.ssh/deploy_key
+            echo "  IdentityFile ~/.ssh/deploy_key" >> ~/.ssh/config
+            echo "  IdentitiesOnly yes" >> ~/.ssh/config
+            printf '%s\n' '#!/bin/bash' 'exec ssh -T -F ~/.ssh/config "$@"' > ~/dh-ssh
+          else
+            echo "  PreferredAuthentications password" >> ~/.ssh/config
+            echo "  PubkeyAuthentication no" >> ~/.ssh/config
+            printf '%s\n' '#!/bin/bash' 'exec sshpass -e ssh -T -F ~/.ssh/config "$@"' > ~/dh-ssh
+          fi
+          chmod +x ~/dh-ssh
+          ~/dh-ssh dreamhost "cd '$DH_WEB_ROOT' && wp plugin status woocommerce-gateway-stripe && wp eval '\=WC()->payment_gateways()->payment_gateways()[\"stripe\"]; echo \"enabled=\".\->enabled.PHP_EOL; echo \"testmode=\".\->get_option(\"testmode\").PHP_EOL; echo \"has_pk=\".(\->get_option(\"publishable_key\")||\->get_option(\"test_publishable_key\")?\"yes\":\"no\").PHP_EOL;'"
