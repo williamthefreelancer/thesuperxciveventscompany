@@ -179,3 +179,218 @@ function snfcc_disable_shipping_for_membership_store( $enabled ) {
 	return false;
 }
 add_filter( 'wc_shipping_enabled', 'snfcc_disable_shipping_for_membership_store' );
+
+/**
+ * Slim checkout fields for the 3-step membership hold.
+ *
+ * @param array $fields Checkout fields.
+ * @return array
+ */
+function snfcc_membership_hold_checkout_fields( $fields ) {
+	$keep_billing = array(
+		'billing_first_name',
+		'billing_last_name',
+		'billing_email',
+		'billing_phone',
+		'billing_country',
+		'billing_address_1',
+		'billing_address_2',
+		'billing_city',
+		'billing_state',
+		'billing_postcode',
+	);
+
+	if ( isset( $fields['billing'] ) && is_array( $fields['billing'] ) ) {
+		foreach ( array_keys( $fields['billing'] ) as $key ) {
+			if ( ! in_array( $key, $keep_billing, true ) ) {
+				unset( $fields['billing'][ $key ] );
+			}
+		}
+
+		$fields['billing']['billing_first_name']['label']    = __( 'Your name', 'snf-club-circuit' );
+		$fields['billing']['billing_first_name']['priority'] = 10;
+		$fields['billing']['billing_first_name']['class']    = array( 'form-row-first' );
+		$fields['billing']['billing_last_name']['label']     = __( 'Last name', 'snf-club-circuit' );
+		$fields['billing']['billing_last_name']['priority']  = 20;
+		$fields['billing']['billing_last_name']['class']     = array( 'form-row-last' );
+		$fields['billing']['billing_email']['label']         = __( 'Your email', 'snf-club-circuit' );
+		$fields['billing']['billing_email']['priority']      = 30;
+		$fields['billing']['billing_email']['class']         = array( 'form-row-wide' );
+		$fields['billing']['billing_phone']['label']         = __( 'Your phone', 'snf-club-circuit' );
+		$fields['billing']['billing_phone']['required']      = true;
+		$fields['billing']['billing_phone']['priority']      = 40;
+		$fields['billing']['billing_phone']['class']         = array( 'form-row-wide' );
+	}
+
+	unset( $fields['shipping'] );
+	unset( $fields['order']['order_comments'] );
+
+	return $fields;
+}
+add_filter( 'woocommerce_checkout_fields', 'snfcc_membership_hold_checkout_fields', 30 );
+
+/**
+ * Ensure membership product is in cart when opening checkout.
+ */
+function snfcc_ensure_membership_in_cart() {
+	if ( is_admin() || ! function_exists( 'WC' ) || ! WC()->cart ) {
+		return;
+	}
+
+	if ( ! is_checkout() || is_wc_endpoint_url() ) {
+		return;
+	}
+
+	$product_id = absint( get_option( 'snfcc_membership_product_id' ) );
+	if ( ! $product_id ) {
+		return;
+	}
+
+	$product = wc_get_product( $product_id );
+	if ( ! $product || 'publish' !== $product->get_status() ) {
+		// Allow draft product only when explicitly enabled for hold testing.
+		if ( ! $product || 'yes' !== get_option( 'snfcc_allow_draft_membership_checkout', 'no' ) ) {
+			return;
+		}
+	}
+
+	foreach ( WC()->cart->get_cart() as $item ) {
+		if ( ! empty( $item['product_id'] ) && (int) $item['product_id'] === $product_id ) {
+			return;
+		}
+	}
+
+	WC()->cart->empty_cart();
+	WC()->cart->add_to_cart( $product_id, 1 );
+}
+add_action( 'template_redirect', 'snfcc_ensure_membership_in_cart', 20 );
+
+/**
+ * Validate interests + club choice on checkout.
+ */
+function snfcc_validate_membership_hold_fields() {
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce checkout nonce handled upstream.
+	$interests = isset( $_POST['snfcc_interests'] ) ? (array) wp_unslash( $_POST['snfcc_interests'] ) : array();
+	$interests = array_filter( array_map( 'sanitize_key', $interests ) );
+	$allowed   = array_keys( snfcc_interest_options() );
+	$interests = array_values( array_intersect( $interests, $allowed ) );
+
+	if ( empty( $interests ) ) {
+		wc_add_notice( __( 'Select at least one interest.', 'snf-club-circuit' ), 'error' );
+	}
+
+	$club = isset( $_POST['snfcc_club_choice'] ) ? sanitize_title( wp_unslash( (string) $_POST['snfcc_club_choice'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+	if ( ! $club || ! snfcc_get_club( $club ) ) {
+		wc_add_notice( __( 'Select the membership of your choice.', 'snf-club-circuit' ), 'error' );
+	}
+}
+add_action( 'woocommerce_checkout_process', 'snfcc_validate_membership_hold_fields' );
+
+/**
+ * Persist hold metadata on the order.
+ *
+ * @param int $order_id Order ID.
+ */
+function snfcc_save_membership_hold_meta( $order_id ) {
+	$order = wc_get_order( $order_id );
+	if ( ! $order instanceof WC_Order ) {
+		return;
+	}
+
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing
+	$interests = isset( $_POST['snfcc_interests'] ) ? (array) wp_unslash( $_POST['snfcc_interests'] ) : array();
+	$interests = array_filter( array_map( 'sanitize_key', $interests ) );
+	$allowed   = array_keys( snfcc_interest_options() );
+	$interests = array_values( array_intersect( $interests, $allowed ) );
+
+	$club = isset( $_POST['snfcc_club_choice'] ) ? sanitize_title( wp_unslash( (string) $_POST['snfcc_club_choice'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+	if ( ! snfcc_get_club( $club ) ) {
+		$club = '';
+	}
+
+	$review_until = time() + ( DAY_IN_SECONDS * 14 );
+
+	$order->update_meta_data( '_snfcc_interests', $interests );
+	$order->update_meta_data( '_snfcc_club_choice', $club );
+	$order->update_meta_data( '_snfcc_membership_hold', 'yes' );
+	$order->update_meta_data( '_snfcc_review_until', $review_until );
+	$order->add_order_note(
+		sprintf(
+			/* translators: 1: club slug, 2: review date */
+			__( 'Membership hold placed for %1$s. Desk review until at least %2$s. Card authorized — charge only after approval (Soho House-style application hold).', 'snf-club-circuit' ),
+			$club ? $club : 'unspecified',
+			gmdate( 'Y-m-d', $review_until )
+		)
+	);
+	$order->save();
+
+	if ( $order->get_user_id() && $club ) {
+		update_user_meta( $order->get_user_id(), SNFCC_HOME_CLUB, $club );
+		update_user_meta( $order->get_user_id(), SNFCC_MEMBERSHIP_STATUS, 'on_hold' );
+	}
+}
+add_action( 'woocommerce_checkout_update_order_meta', 'snfcc_save_membership_hold_meta', 20 );
+
+/**
+ * Keep membership applications on-hold for desk review (do not auto-complete).
+ *
+ * @param string $status   Default status.
+ * @param int    $order_id Order ID.
+ * @return string
+ */
+function snfcc_membership_hold_payment_complete_status( $status, $order_id ) {
+	$order = wc_get_order( $order_id );
+	if ( ! $order instanceof WC_Order ) {
+		return $status;
+	}
+	if ( 'yes' === $order->get_meta( '_snfcc_membership_hold' ) ) {
+		return 'on-hold';
+	}
+	return $status;
+}
+add_filter( 'woocommerce_payment_complete_order_status', 'snfcc_membership_hold_payment_complete_status', 20, 2 );
+
+/**
+ * Stripe / card gateways: authorize only (manual capture) for membership holds.
+ *
+ * Mirrors private-club application desks that store card details and charge after approval.
+ *
+ * @param array    $args  PaymentIntent args.
+ * @param WC_Order $order Order.
+ * @return array
+ */
+function snfcc_stripe_manual_capture_for_hold( $args, $order = null ) {
+	if ( $order instanceof WC_Order && 'yes' === $order->get_meta( '_snfcc_membership_hold' ) ) {
+		$args['capture_method'] = 'manual';
+		return $args;
+	}
+
+	// During intent creation meta may not be saved yet — membership cart = hold.
+	if ( function_exists( 'WC' ) && WC()->cart ) {
+		foreach ( WC()->cart->get_cart() as $item ) {
+			$pid = isset( $item['product_id'] ) ? (int) $item['product_id'] : 0;
+			if ( $pid && function_exists( 'snfcc_product_is_membership' ) && snfcc_product_is_membership( $pid ) ) {
+				$args['capture_method'] = 'manual';
+				break;
+			}
+		}
+	}
+
+	return $args;
+}
+add_filter( 'wc_stripe_payment_intent_args', 'snfcc_stripe_manual_capture_for_hold', 20, 2 );
+add_filter( 'wc_stripe_generate_create_intent_request', 'snfcc_stripe_manual_capture_for_hold', 20, 2 );
+
+/**
+ * Force Stripe gateway capture setting off when possible.
+ *
+ * @param string $value Capture setting.
+ * @return string
+ */
+function snfcc_stripe_force_authorize_only( $value ) {
+	if ( is_checkout() || ( defined( 'WOOCOMMERCE_CHECKOUT' ) && WOOCOMMERCE_CHECKOUT ) ) {
+		return 'no';
+	}
+	return $value;
+}
+add_filter( 'option_woocommerce_stripe_capture', 'snfcc_stripe_force_authorize_only' );

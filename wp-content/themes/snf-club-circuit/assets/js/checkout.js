@@ -11,16 +11,20 @@
   const nextBtn = root.querySelector("[data-checkout-next]");
   const prevBtn = root.querySelector("[data-checkout-prev]");
   const errorEl = root.querySelector("[data-checkout-error]");
+  const identityMount = root.querySelector("[data-checkout-identity-mount]");
   const billingMount = root.querySelector("[data-checkout-billing-mount]");
   const payMount = root.querySelector("[data-checkout-pay-mount]");
   const orderReview = root.querySelector("[data-checkout-order-review]");
-  const contactMount = root.querySelector(".snfcc-checkout-panel__fields--contact");
 
-  const contactKeys = new Set([
+  const identityKeys = new Set([
+    "billing_first_name",
+    "billing_last_name",
     "billing_email",
+    "billing_phone",
     "account_username",
     "account_password",
     "account_password-2",
+    "createaccount",
   ]);
 
   let step = 1;
@@ -29,7 +33,12 @@
   const prefersReducedMotion = () =>
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const isContactField = (row) => {
+  const fieldName = (row) => {
+    const input = row.querySelector("input[name], select[name], textarea[name]");
+    return input && input.name ? input.name.replace(/\[\]$/, "") : "";
+  };
+
+  const isIdentityField = (row) => {
     if (!row) return false;
     if (
       row.classList.contains("create-account") ||
@@ -39,19 +48,19 @@
       return true;
     }
     if (row.querySelector("#createaccount")) return true;
-
-    const input = row.querySelector("input[name], select[name], textarea[name]");
-    if (!input || !input.name) return false;
-    const name = input.name.replace(/\[\]$/, "");
-    return contactKeys.has(name) || name === "createaccount";
+    const name = fieldName(row);
+    if (!name) return false;
+    if (identityKeys.has(name)) return true;
+    // Full name field if theme maps first/last into one.
+    return name === "billing_full_name";
   };
 
   const organizeFields = () => {
-    if (organized || !contactMount || !billingMount) return;
+    if (organized || !identityMount || !billingMount) return;
 
-    const billingFields = contactMount.querySelector(".woocommerce-billing-fields");
+    const billingFields = identityMount.querySelector(".woocommerce-billing-fields");
     const wrapper =
-      contactMount.querySelector(".woocommerce-billing-fields__field-wrapper") ||
+      identityMount.querySelector(".woocommerce-billing-fields__field-wrapper") ||
       billingFields;
 
     if (wrapper) {
@@ -60,40 +69,33 @@
           billingMount.appendChild(row);
           return;
         }
-        if (!isContactField(row)) {
+        if (!isIdentityField(row)) {
           billingMount.appendChild(row);
         }
       });
     }
 
-    // Account create fields stay with contact.
     Array.from(
-      contactMount.querySelectorAll(
-        ".woocommerce-account-fields, .create-account"
-      )
+      identityMount.querySelectorAll(".woocommerce-account-fields, .create-account")
     ).forEach((block) => {
-      // Already in contact mount — leave.
-      if (!contactMount.contains(block)) {
-        contactMount.appendChild(block);
+      if (!identityMount.contains(block)) {
+        identityMount.appendChild(block);
       }
     });
 
-    const shipping = contactMount.querySelector(".woocommerce-shipping-fields");
-    if (shipping) {
-      billingMount.appendChild(shipping);
-    }
+    const shipping = identityMount.querySelector(".woocommerce-shipping-fields");
+    if (shipping) billingMount.appendChild(shipping);
 
-    const additional = contactMount.querySelector(".woocommerce-additional-fields");
-    if (additional) {
-      billingMount.appendChild(additional);
-    }
+    const additional = identityMount.querySelector(".woocommerce-additional-fields");
+    if (additional) billingMount.appendChild(additional);
 
     organized = true;
   };
 
-  const movePaymentIntoPayStep = () => {
+  const movePaymentIntoBillingStep = () => {
     if (!payMount || !orderReview) return;
-    const payment = orderReview.querySelector("#payment") || document.getElementById("payment");
+    const payment =
+      orderReview.querySelector("#payment") || document.getElementById("payment");
     if (payment && payment.parentElement !== payMount) {
       payMount.appendChild(payment);
     }
@@ -129,7 +131,28 @@
     );
   };
 
+  const validateInterests = () => {
+    const checked = root.querySelectorAll('input[name="snfcc_interests[]"]:checked');
+    if (!checked.length) {
+      setError("Select at least one interest.");
+      const first = root.querySelector('input[name="snfcc_interests[]"]');
+      if (first) first.focus();
+      return false;
+    }
+    const club = root.querySelector("#snfcc_club_choice");
+    if (club && !club.value) {
+      setError("Select the membership of your choice.");
+      club.focus();
+      return false;
+    }
+    setError("");
+    return true;
+  };
+
   const validateStep = (current) => {
+    if (current === 2) {
+      return validateInterests();
+    }
     const panel = root.querySelector(`[data-checkout-panel="${current}"]`);
     const fields = visibleRequiredFields(panel);
     for (const field of fields) {
@@ -165,12 +188,15 @@
     if (nextBtn) {
       nextBtn.hidden = step >= totalSteps;
       nextBtn.textContent =
-        step === 1 ? "Continue to billing" : "Continue to payment";
+        step === 1
+          ? "Continue to interests"
+          : step === 2
+            ? "Continue to billing"
+            : "Continue";
     }
 
-    // Move #payment only when the pay step is visible so Stripe/Woo gateways init correctly.
     if (step === totalSteps) {
-      movePaymentIntoPayStep();
+      movePaymentIntoBillingStep();
       if (typeof jQuery !== "undefined") {
         jQuery(document.body).trigger("update_checkout");
       }
@@ -207,13 +233,11 @@
   };
 
   organizeFields();
-  // Keep #payment in the order review until step 3 — mounting it in a hidden
-  // panel breaks Stripe Elements / payment method UIs.
   updateChrome();
 
   document.body.addEventListener("updated_checkout", () => {
     if (step === totalSteps) {
-      movePaymentIntoPayStep();
+      movePaymentIntoBillingStep();
     }
   });
 

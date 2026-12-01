@@ -60,10 +60,19 @@ function snfcc_fallback_primary_menu_list() {
  */
 function snfcc_fallback_primary_menu_items() {
 	$items = array(
-		array( 'url' => home_url( '/' ), 'label' => __( 'Home', 'snf-club-circuit' ) ),
-		array( 'url' => snfcc_get_page_url( 'get-qualified' ), 'label' => __( 'Get Qualified', 'snf-club-circuit' ) ),
-		array( 'url' => snfcc_get_page_url( 'inquire' ), 'label' => __( 'Inquire', 'snf-club-circuit' ) ),
+		array( 'url' => home_url( '/' ), 'label' => __( 'Inquire', 'snf-club-circuit' ) ),
 	);
+
+	foreach ( snfcc_get_clubs_ordered() as $club ) {
+		$items[] = array(
+			'url'   => snfcc_get_page_url( $club['slug'] ),
+			'label' => (string) $club['mark_label'],
+		);
+	}
+
+	$items[] = array( 'url' => 'https://xcivsocial.com/', 'label' => __( 'XCIV Social', 'snf-club-circuit' ) );
+	$items[] = array( 'url' => 'https://superninetyfour.com/', 'label' => __( 'Super Ninety Four', 'snf-club-circuit' ) );
+	$items[] = array( 'url' => home_url( '/' ), 'label' => __( 'Club Circuit', 'snf-club-circuit' ) );
 
 	foreach ( $items as $item ) {
 		printf(
@@ -144,3 +153,18 @@ function snfcc_handle_inquire() {
 }
 add_action( 'admin_post_nopriv_snfcc_inquire', 'snfcc_handle_inquire' );
 add_action( 'admin_post_snfcc_inquire', 'snfcc_handle_inquire' );
+
+/**
+ * Legacy /inquire/ and /get-qualified/ URLs redirect to the inquiry home.
+ */
+function snfcc_redirect_retired_inquiry_pages() {
+	if ( is_admin() || wp_doing_ajax() ) {
+		return;
+	}
+
+	if ( is_page( array( 'inquire', 'get-qualified' ) ) ) {
+		wp_safe_redirect( home_url( '/' ), 301 );
+		exit;
+	}
+}
+add_action( 'template_redirect', 'snfcc_redirect_retired_inquiry_pages', 5 );

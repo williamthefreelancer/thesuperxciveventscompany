@@ -109,14 +109,13 @@ function snfcc_seed_membership_product() {
 	}
 
 	$product = new WC_Product_Simple();
-	$product->set_name( __( 'Reciprocal Membership', 'snf-club-circuit' ) );
+	$product->set_name( __( 'Reciprocal Membership Hold', 'snf-club-circuit' ) );
 	$product->set_slug( 'reciprocal-membership' );
-	// Draft + hidden until pricing is set in admin — never auto-sell at a placeholder price.
-	$product->set_status( 'draft' );
+	$product->set_status( 'publish' );
 	$product->set_catalog_visibility( 'hidden' );
-	$product->set_description( __( 'Placeholder annual reciprocal membership. Set price and publish when ready for sale.', 'snf-club-circuit' ) );
-	$product->set_short_description( __( 'One year of reciprocal club circuit access.', 'snf-club-circuit' ) );
-	$product->set_regular_price( '' );
+	$product->set_description( __( 'Membership application hold for The Super Ninety Four Events Company reciprocal clubs. Card authorized for desk review (at least two weeks). Charged only if approved.', 'snf-club-circuit' ) );
+	$product->set_short_description( __( 'Card hold for reciprocal membership review.', 'snf-club-circuit' ) );
+	$product->set_regular_price( '2500' );
 	$product->set_virtual( true );
 	$product->set_sold_individually( true );
 	$product_id = $product->save();
@@ -129,3 +128,34 @@ function snfcc_seed_membership_product() {
 
 	return (int) $product_id;
 }
+
+/**
+ * Publish existing membership product for hold checkout when still draft.
+ */
+function snfcc_publish_membership_product_for_hold() {
+	if ( get_option( 'snfcc_membership_hold_product_v180' ) === '1' ) {
+		return;
+	}
+
+	$product_id = absint( get_option( 'snfcc_membership_product_id' ) );
+	if ( ! $product_id ) {
+		$product_id = snfcc_seed_membership_product();
+	}
+
+	$product = $product_id ? wc_get_product( $product_id ) : false;
+	if ( $product ) {
+		$product->set_name( __( 'Reciprocal Membership Hold', 'snf-club-circuit' ) );
+		$product->set_status( 'publish' );
+		$product->set_catalog_visibility( 'hidden' );
+		$product->set_virtual( true );
+		$product->set_sold_individually( true );
+		if ( '' === (string) $product->get_regular_price() ) {
+			$product->set_regular_price( '2500' );
+		}
+		$product->save();
+		update_post_meta( $product_id, SNFCC_PRODUCT_IS_MEMBERSHIP, 'yes' );
+	}
+
+	update_option( 'snfcc_membership_hold_product_v180', '1', false );
+}
+add_action( 'init', 'snfcc_publish_membership_product_for_hold', 35 );

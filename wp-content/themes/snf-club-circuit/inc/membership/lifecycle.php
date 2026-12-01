@@ -24,6 +24,11 @@ function snfcc_grant_membership_from_order( $order_id ) {
 		return;
 	}
 
+	// Soho House-style hold: do not grant until the desk completes review.
+	if ( 'yes' === $order->get_meta( '_snfcc_membership_hold' ) && ! in_array( $order->get_status(), array( 'completed' ), true ) ) {
+		return;
+	}
+
 	$user_id = $order->get_user_id();
 	if ( ! $user_id ) {
 		$email = $order->get_billing_email();

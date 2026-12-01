@@ -60,7 +60,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<a class="snfcc-header__link" href="<?php echo esc_url( snfcc_get_page_url( 'member-login' ) ); ?>">
 					<?php esc_html_e( 'Member Login', 'snf-club-circuit' ); ?>
 				</a>
-				<a class="snfcc-btn" href="<?php echo esc_url( snfcc_get_page_url( 'inquire' ) ); ?>">
+				<a class="snfcc-btn" href="<?php echo esc_url( home_url( '/' ) ); ?>">
 					<?php esc_html_e( 'Inquire', 'snf-club-circuit' ); ?>
 				</a>
 			<?php endif; ?>

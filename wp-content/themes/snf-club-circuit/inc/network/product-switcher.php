@@ -52,7 +52,7 @@ function snfcc_product_switcher_items() {
 			'short'    => __( 'SN4', 'snf-club-circuit' ),
 			'glyph'    => '94',
 			'blurb'    => __( 'Culture, drops & merch', 'snf-club-circuit' ),
-			'url'      => 'https://superninetyfour.com/',
+			'url'      => 'https://www.superninetyfour.com/',
 			'current'  => false,
 			'external' => true,
 		),

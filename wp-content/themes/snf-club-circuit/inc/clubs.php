@@ -1,6 +1,6 @@
 <?php
 /**
- * Reciprocal club registry — all four programs public on this site.
+ * Reciprocal club registry — inquiry pages for the Club Circuit.
  *
  * @package SNF_Club_Circuit
  */
@@ -20,12 +20,44 @@ function snfcc_asset_uri( $path = '' ) {
 }
 
 /**
+ * Shared inquiry imagery.
+ *
+ * @return array{feature:string,grid:array<int,string>}
+ */
+function snfcc_inquiry_media() {
+	$base = snfcc_asset_uri( 'assets/images/inquiry/' );
+
+	return array(
+		'feature' => $base . 'feature-immersive.jpg',
+		'grid'    => array(
+			$base . 'grid/grid-01.jpg',
+			$base . 'grid/grid-02.jpg',
+			$base . 'grid/grid-03.jpg',
+		),
+	);
+}
+
+/**
+ * Interest options for the membership hold form.
+ *
+ * @return array<string, string>
+ */
+function snfcc_interest_options() {
+	return array(
+		'interstate-travel'     => __( 'Interstate travel', 'snf-club-circuit' ),
+		'theme-parties'         => __( 'Theme parties', 'snf-club-circuit' ),
+		'tribe-contribution'    => __( 'Tribe contribution', 'snf-club-circuit' ),
+		'reciprocal-affinity'   => __( 'Reciprocal affinity', 'snf-club-circuit' ),
+	);
+}
+
+/**
  * All reciprocal clubs for the official club circuit site.
  *
  * @return array<string, array<string, mixed>>
  */
 function snfcc_get_clubs() {
-	$img = snfcc_asset_uri( 'assets/images/reciprocal/' );
+	$heroes = snfcc_asset_uri( 'assets/images/inquiry/heroes/' );
 
 	$clubs = array(
 		'the-badlands-bra-club'               => array(
@@ -34,11 +66,11 @@ function snfcc_get_clubs() {
 			'mark'        => 'BB',
 			'mark_label'  => __( 'BADLANDS BRA', 'snf-club-circuit' ),
 			'scope'       => __( 'Private members circuit', 'snf-club-circuit' ),
-			'lede'        => __( 'Private members-only gatherings with road travel and adventurous vibes.', 'snf-club-circuit' ),
+			'lede'        => __( 'Road energy. Private rooms. Reciprocal credentials.', 'snf-club-circuit' ),
 			'about_title' => __( 'About The Badlands Bra Club', 'snf-club-circuit' ),
-			'about_body'  => __( 'BADLANDS BRA gathers reciprocal members for high-energy private parties, interstate travel, and discreet hospitality across the circuit.', 'snf-club-circuit' ),
-			'card_image'  => $img . 'the-badlands-bra-club.webp',
-			'hero_image'  => $img . 'badlands-hero.webp',
+			'about_body'  => __( 'The Badlands Bra Club is powered by The Super Ninety Four Events Company — invite-only nights for principals who move for parties, hospitality, and the road.', 'snf-club-circuit' ),
+			'hero_image'  => $heroes . 'badlands-bra.jpg',
+			'card_image'  => $heroes . 'badlands-bra.jpg',
 			'order'       => 1,
 		),
 		'the-clubs-at-back-creek'             => array(
@@ -47,11 +79,11 @@ function snfcc_get_clubs() {
 			'mark'        => 'BC',
 			'mark_label'  => __( 'BACK CREEK', 'snf-club-circuit' ),
 			'scope'       => __( 'North Carolina only', 'snf-club-circuit' ),
-			'lede'        => __( 'Charlotte ↔ outside Boston. Credentials that travel the backway.', 'snf-club-circuit' ),
+			'lede'        => __( 'Harris–Houston–Harrisburg. The backway desk.', 'snf-club-circuit' ),
 			'about_title' => __( 'About The Clubs at Back Creek', 'snf-club-circuit' ),
-			'about_body'  => __( 'North Carolina only. Back Creek is the Harrisburg / Harris Houston / Back Creek desk — road immersions, guest credentials, and a private desk on the Charlotte backway that points toward outside Boston.', 'snf-club-circuit' ),
-			'card_image'  => $img . 'the-clubs-at-back-creek.webp',
-			'hero_image'  => $img . 'back-creek-hero.webp',
+			'about_body'  => __( 'The Clubs at Back Creek is powered by The Super Ninety Four Events Company — North Carolina immersion for affluent travelers who want private parties with credentials that clear the desk.', 'snf-club-circuit' ),
+			'hero_image'  => $heroes . 'back-creek.jpg',
+			'card_image'  => $heroes . 'back-creek.jpg',
 			'order'       => 2,
 		),
 		'the-clubs-at-wyoma-square'           => array(
@@ -60,11 +92,11 @@ function snfcc_get_clubs() {
 			'mark'        => 'WS',
 			'mark_label'  => __( 'WYOMA SQUARE', 'snf-club-circuit' ),
 			'scope'       => __( 'Massachusetts North Shore & New Hampshire only', 'snf-club-circuit' ),
-			'lede'        => __( 'Plaza hospitality without the plaza crowd.', 'snf-club-circuit' ),
+			'lede'        => __( 'Plaza hospitality. No plaza crowd.', 'snf-club-circuit' ),
 			'about_title' => __( 'About The Clubs at Wyoma Square', 'snf-club-circuit' ),
-			'about_body'  => __( 'Massachusetts specifically — North Shore area and New Hampshire only. Plaza hospitality without the plaza crowd: member evenings and reciprocal hospitality on the square, linked into the broader circuit with discretion on and off the road.', 'snf-club-circuit' ),
-			'card_image'  => $img . 'the-clubs-at-wyoma-square.webp',
-			'hero_image'  => $img . 'the-clubs-at-wyoma-square.webp',
+			'about_body'  => __( 'The Clubs at Wyoma Square is powered by The Super Ninety Four Events Company — North Shore and New Hampshire hospitality for members who expect discretion on and off the road.', 'snf-club-circuit' ),
+			'hero_image'  => $heroes . 'wyoma-square.png',
+			'card_image'  => $heroes . 'wyoma-square.png',
 			'order'       => 3,
 		),
 		'the-city-clubs-at-super-ninety-four' => array(
@@ -75,9 +107,9 @@ function snfcc_get_clubs() {
 			'scope'       => __( 'City-to-city interstate corridor', 'snf-club-circuit' ),
 			'lede'        => __( 'City to city. Coach, not chaos.', 'snf-club-circuit' ),
 			'about_title' => __( 'About The City Clubs at SUPER NINETY FOUR', 'snf-club-circuit' ),
-			'about_body'  => __( 'City to city interstate — coach, not chaos. The corridor starts in the neighborhoods of Harrisburg, NC and Harris Houston / Back Creek and runs to the North Shore. Credentials, discretion, and a desk that follows the route.', 'snf-club-circuit' ),
-			'card_image'  => $img . 'the-city-clubs-at-super-ninety-four.webp',
-			'hero_image'  => snfcc_asset_uri( 'assets/images/events/home-hero.webp' ),
+			'about_body'  => __( 'The City Clubs at SUPER NINETY FOUR is powered by The Super Ninety Four Events Company — interstate corridor membership for principals who travel city to city with intention.', 'snf-club-circuit' ),
+			'hero_image'  => $heroes . 'city-clubs.jpg',
+			'card_image'  => $heroes . 'city-clubs.jpg',
 			'order'       => 4,
 		),
 	);
@@ -130,4 +162,23 @@ function snfcc_get_page_url( $slug ) {
 		return get_permalink( $page );
 	}
 	return home_url( '/' . trailingslashit( $slug ) );
+}
+
+/**
+ * Checkout URL for a selected club membership hold.
+ *
+ * @param string $club_slug Club slug.
+ * @return string
+ */
+function snfcc_membership_checkout_url( $club_slug = '' ) {
+	if ( ! function_exists( 'wc_get_checkout_url' ) ) {
+		return home_url( '/checkout/' );
+	}
+
+	$url = wc_get_checkout_url();
+	if ( $club_slug && snfcc_get_club( $club_slug ) ) {
+		$url = add_query_arg( 'club', sanitize_title( $club_slug ), $url );
+	}
+
+	return $url;
 }
