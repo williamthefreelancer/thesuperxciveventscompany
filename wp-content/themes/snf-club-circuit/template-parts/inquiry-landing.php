@@ -36,11 +36,10 @@ if ( ! $club ) {
 	);
 }
 
-$media        = snfcc_inquiry_media();
-$checkout_url = snfcc_membership_checkout_url( (string) ( $club['slug'] ?? '' ) );
-$portal_url   = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'myaccount' ) : home_url( '/my-account/' );
-$club_title   = (string) $club['title'];
-$is_home      = empty( $club['slug'] );
+$media      = snfcc_inquiry_media();
+$portal_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'myaccount' ) : home_url( '/my-account/' );
+$club_title = (string) $club['title'];
+$is_home    = empty( $club['slug'] );
 ?>
 <main id="main" class="snfcc-inquiry">
 	<?php
@@ -53,8 +52,8 @@ $is_home      = empty( $club['slug'] );
 			'lede'                => (string) ( $club['lede'] ?? '' ),
 			'image'               => (string) ( $club['hero_image'] ?? '' ),
 			'image_alt'           => $club_title,
-			'cta_label'           => __( 'Place membership hold', 'snf-club-circuit' ),
-			'cta_url'             => $checkout_url . '#snfcc-hold-form',
+			'cta_label'           => __( 'Start your application', 'snf-club-circuit' ),
+			'cta_url'             => snfcc_membership_cart_url(),
 			'cta_secondary_label' => is_user_logged_in() ? __( 'Portal', 'snf-club-circuit' ) : __( 'Member Login', 'snf-club-circuit' ),
 			'cta_secondary_url'   => is_user_logged_in() ? $portal_url : snfcc_get_page_url( 'member-login' ),
 		)
@@ -96,8 +95,8 @@ $is_home      = empty( $club['slug'] );
 			</ol>
 
 			<p class="snfcc-inquiry__path-cta">
-				<a class="snfcc-btn snfcc-btn--solid" href="<?php echo esc_url( $checkout_url ); ?>">
-					<?php esc_html_e( 'Start 3-step hold', 'snf-club-circuit' ); ?>
+				<a class="snfcc-btn snfcc-btn--solid" href="<?php echo esc_url( snfcc_membership_cart_url() ); ?>">
+					<?php esc_html_e( 'Start your application', 'snf-club-circuit' ); ?>
 				</a>
 			</p>
 		</div>
@@ -169,21 +168,15 @@ $is_home      = empty( $club['slug'] );
 	<section id="hold" class="snfcc-section snfcc-inquiry__cta">
 		<div class="snfcc-frame snfcc-inquiry__cta-inner">
 			<div class="snfcc-section__head">
-				<p class="snfcc-section__eyebrow"><?php esc_html_e( 'Membership hold', 'snf-club-circuit' ); ?></p>
-				<h2 class="snfcc-section__title snfcc-display"><?php esc_html_e( 'Place your hold', 'snf-club-circuit' ); ?></h2>
+				<p class="snfcc-section__eyebrow"><?php esc_html_e( 'Application', 'snf-club-circuit' ); ?></p>
+				<h2 class="snfcc-section__title snfcc-display"><?php esc_html_e( 'Start your application', 'snf-club-circuit' ); ?></h2>
 				<p class="snfcc-section__lede">
-					<?php esc_html_e( 'Three steps: identity, interests, billing. Card held for review — charged only if approved.', 'snf-club-circuit' ); ?>
+					<?php esc_html_e( 'Four reciprocal plans — Backways, Regions, Interstate, and Meet Market. $1,000 per year · $250 per event. Card held for desk review until approved.', 'snf-club-circuit' ); ?>
 				</p>
 			</div>
 			<div class="snfcc-inquiry__cta-actions">
-				<a id="snfcc-hold-form" class="snfcc-btn snfcc-btn--solid" href="<?php echo esc_url( $checkout_url ); ?>">
-					<?php
-					printf(
-						/* translators: %s: club name */
-						esc_html__( 'Hold for %s', 'snf-club-circuit' ),
-						esc_html( $club_title )
-					);
-					?>
+				<a id="snfcc-hold-form" class="snfcc-btn snfcc-btn--solid" href="<?php echo esc_url( snfcc_membership_cart_url() ); ?>">
+					<?php esc_html_e( 'Start your application', 'snf-club-circuit' ); ?>
 				</a>
 				<a class="snfcc-btn" href="tel:9804619980">980-461-9980</a>
 			</div>

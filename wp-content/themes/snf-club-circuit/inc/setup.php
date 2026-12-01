@@ -63,7 +63,7 @@ function snfcc_fallback_primary_menu_items() {
 		$items = array(
 			array( 'url' => home_url( '/#invitation' ), 'label' => __( 'Invitation', 'snf-club-circuit' ) ),
 			array( 'url' => home_url( '/#circuit' ), 'label' => __( 'Circuit', 'snf-club-circuit' ) ),
-			array( 'url' => home_url( '/#hold' ), 'label' => __( 'Hold', 'snf-club-circuit' ) ),
+			array( 'url' => home_url( '/#hold' ), 'label' => __( 'Apply', 'snf-club-circuit' ) ),
 		);
 	} else {
 		$items = array(

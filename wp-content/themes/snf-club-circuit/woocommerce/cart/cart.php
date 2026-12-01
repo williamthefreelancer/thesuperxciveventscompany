@@ -14,9 +14,22 @@ do_action( 'woocommerce_before_cart' );
 
 <section class="snfcc-wc-cart">
 	<header class="snfcc-wc-cart__intro">
-		<p class="snfcc-wc-eyebrow"><?php esc_html_e( 'Cart', 'snf-club-circuit' ); ?></p>
-		<h1 class="snfcc-display snfcc-wc-title"><?php esc_html_e( 'Your cart', 'snf-club-circuit' ); ?></h1>
+		<p class="snfcc-wc-eyebrow"><?php esc_html_e( 'Application', 'snf-club-circuit' ); ?></p>
+		<h1 class="snfcc-display snfcc-wc-title"><?php esc_html_e( 'Start your application', 'snf-club-circuit' ); ?></h1>
+		<p class="snfcc-checkout-panel__lede">
+			<?php esc_html_e( 'Choose a reciprocal plan below. Annual membership is $1,000. Events are $250 each. Proceed to checkout to finish identity, interests, and billing.', 'snf-club-circuit' ); ?>
+		</p>
 	</header>
+
+	<?php
+	$selected_plan = isset( $_GET['plan'] ) ? sanitize_title( wp_unslash( (string) $_GET['plan'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	snfcc_render_membership_plans_panel(
+		array(
+			'selected' => $selected_plan,
+			'context'  => 'cart',
+		)
+	);
+	?>
 
 	<form class="woocommerce-cart-form snfcc-wc-cart__form" action="<?php echo esc_url( wc_get_cart_url() ); ?>" method="post">
 		<?php do_action( 'woocommerce_before_cart_table' ); ?>

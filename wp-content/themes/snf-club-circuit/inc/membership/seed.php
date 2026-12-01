@@ -109,13 +109,13 @@ function snfcc_seed_membership_product() {
 	}
 
 	$product = new WC_Product_Simple();
-	$product->set_name( __( 'Reciprocal Membership Hold', 'snf-club-circuit' ) );
+	$product->set_name( __( 'Reciprocal Membership', 'snf-club-circuit' ) );
 	$product->set_slug( 'reciprocal-membership' );
 	$product->set_status( 'publish' );
 	$product->set_catalog_visibility( 'hidden' );
-	$product->set_description( __( 'Membership application hold for The Super Ninety Four Events Company reciprocal clubs. Card authorized for desk review (at least two weeks). Charged only if approved.', 'snf-club-circuit' ) );
-	$product->set_short_description( __( 'Card hold for reciprocal membership review.', 'snf-club-circuit' ) );
-	$product->set_regular_price( '2500' );
+	$product->set_description( __( 'Annual reciprocal membership for The Super Ninety Four Events Company. Choose Backways, Regions, Interstate, or Meet Market at checkout. $1,000 per year · $250 per event. Card authorized for desk review (at least two weeks). Charged only if approved.', 'snf-club-circuit' ) );
+	$product->set_short_description( __( 'Annual reciprocal membership application — $1,000 / year.', 'snf-club-circuit' ) );
+	$product->set_regular_price( SNFCC_PLAN_ANNUAL_PRICE );
 	$product->set_virtual( true );
 	$product->set_sold_individually( true );
 	$product_id = $product->save();
@@ -130,10 +130,11 @@ function snfcc_seed_membership_product() {
 }
 
 /**
- * Publish existing membership product for hold checkout when still draft.
+ * Publish / refresh membership product for application checkout.
+ * Retires older hold-only $2,500 framing in favor of $1,000 annual plans.
  */
 function snfcc_publish_membership_product_for_hold() {
-	if ( get_option( 'snfcc_membership_hold_product_v180' ) === '1' ) {
+	if ( get_option( 'snfcc_membership_plans_product_v191' ) === '1' ) {
 		return;
 	}
 
@@ -144,18 +145,37 @@ function snfcc_publish_membership_product_for_hold() {
 
 	$product = $product_id ? wc_get_product( $product_id ) : false;
 	if ( $product ) {
-		$product->set_name( __( 'Reciprocal Membership Hold', 'snf-club-circuit' ) );
+		$product->set_name( __( 'Reciprocal Membership', 'snf-club-circuit' ) );
 		$product->set_status( 'publish' );
 		$product->set_catalog_visibility( 'hidden' );
 		$product->set_virtual( true );
 		$product->set_sold_individually( true );
-		if ( '' === (string) $product->get_regular_price() ) {
-			$product->set_regular_price( '2500' );
-		}
+		$product->set_description( __( 'Annual reciprocal membership for The Super Ninety Four Events Company. Choose Backways, Regions, Interstate, or Meet Market at checkout. $1,000 per year · $250 per event. Card authorized for desk review (at least two weeks). Charged only if approved.', 'snf-club-circuit' ) );
+		$product->set_short_description( __( 'Annual reciprocal membership application — $1,000 / year.', 'snf-club-circuit' ) );
+		$product->set_regular_price( SNFCC_PLAN_ANNUAL_PRICE );
+		$product->set_price( SNFCC_PLAN_ANNUAL_PRICE );
 		$product->save();
 		update_post_meta( $product_id, SNFCC_PRODUCT_IS_MEMBERSHIP, 'yes' );
+		update_post_meta( $product_id, SNFCC_PRODUCT_DURATION_DAYS, 365 );
 	}
 
-	update_option( 'snfcc_membership_hold_product_v180', '1', false );
+	// Soft-delete any leftover draft/old-named membership products that are not the active one.
+	$orphans = get_posts(
+		array(
+			'post_type'      => 'product',
+			'post_status'    => array( 'draft', 'private', 'pending' ),
+			'posts_per_page' => 20,
+			'fields'         => 'ids',
+			's'              => 'Reciprocal Membership Hold',
+		)
+	);
+	foreach ( $orphans as $orphan_id ) {
+		$orphan_id = absint( $orphan_id );
+		if ( $orphan_id && $orphan_id !== $product_id ) {
+			wp_trash_post( $orphan_id );
+		}
+	}
+
+	update_option( 'snfcc_membership_plans_product_v191', '1', false );
 }
 add_action( 'init', 'snfcc_publish_membership_product_for_hold', 35 );

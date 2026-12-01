@@ -20,34 +20,54 @@ if ( ! $checkout->is_registration_enabled() && $checkout->is_registration_requir
 }
 
 $club_slug = isset( $_GET['club'] ) ? sanitize_title( wp_unslash( (string) $_GET['club'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-$club      = $club_slug ? snfcc_get_club( $club_slug ) : null;
-$steps     = array(
+$plan_id   = isset( $_GET['plan'] ) ? sanitize_title( wp_unslash( (string) $_GET['plan'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+$plan      = $plan_id ? snfcc_get_membership_plan( $plan_id ) : null;
+if ( $plan && empty( $club_slug ) ) {
+	$club_slug = (string) ( $plan['club_slug'] ?? '' );
+}
+$club  = $club_slug ? snfcc_get_club( $club_slug ) : null;
+$steps = array(
 	1 => __( 'Identity', 'snf-club-circuit' ),
-	2 => __( 'Interests', 'snf-club-circuit' ),
+	2 => __( 'Plan', 'snf-club-circuit' ),
 	3 => __( 'Billing', 'snf-club-circuit' ),
 );
 ?>
 
-<section class="snfcc-wc-checkout snfcc-wc-checkout--steps" data-snfcc-checkout-steps data-selected-club="<?php echo esc_attr( $club_slug ); ?>">
+<section class="snfcc-wc-checkout snfcc-wc-checkout--steps" data-snfcc-checkout-steps data-selected-club="<?php echo esc_attr( $club_slug ); ?>" data-selected-plan="<?php echo esc_attr( $plan_id ); ?>">
 	<header class="snfcc-wc-checkout__intro">
-		<p class="snfcc-wc-eyebrow"><?php esc_html_e( 'Membership hold', 'snf-club-circuit' ); ?></p>
+		<p class="snfcc-wc-eyebrow"><?php esc_html_e( 'Application', 'snf-club-circuit' ); ?></p>
 		<h1 class="snfcc-display snfcc-wc-title">
 			<?php
-			if ( $club ) {
+			if ( $plan ) {
+				printf(
+					/* translators: %s: plan name */
+					esc_html__( 'Apply — %s', 'snf-club-circuit' ),
+					esc_html( (string) $plan['label'] )
+				);
+			} elseif ( $club ) {
 				printf(
 					/* translators: %s: club name */
-					esc_html__( 'Hold for %s', 'snf-club-circuit' ),
+					esc_html__( 'Apply — %s', 'snf-club-circuit' ),
 					esc_html( (string) $club['title'] )
 				);
 			} else {
-				esc_html_e( 'Place your membership hold', 'snf-club-circuit' );
+				esc_html_e( 'Start your application', 'snf-club-circuit' );
 			}
 			?>
 		</h1>
 		<p class="snfcc-checkout-panel__lede">
-			<?php esc_html_e( 'Card details are collected now and held for desk review — at least two weeks. No membership charge until approved.', 'snf-club-circuit' ); ?>
+			<?php esc_html_e( 'Four reciprocal plans at $1,000 per year · $250 per event. Card held for desk review — charged only if approved.', 'snf-club-circuit' ); ?>
 		</p>
 	</header>
+
+	<?php
+	snfcc_render_membership_plans_panel(
+		array(
+			'selected' => $plan_id,
+			'context'  => 'checkout',
+		)
+	);
+	?>
 
 	<nav class="snfcc-checkout-progress" aria-label="<?php esc_attr_e( 'Checkout progress', 'snf-club-circuit' ); ?>">
 		<ol class="snfcc-checkout-progress__list">
@@ -101,16 +121,52 @@ $steps     = array(
 						aria-labelledby="snfcc-checkout-step-interests-title"
 					>
 						<h2 id="snfcc-checkout-step-interests-title" class="snfcc-display snfcc-wc-subtitle">
-							<?php esc_html_e( 'What are you interested in?', 'snf-club-circuit' ); ?>
+							<?php esc_html_e( 'Choose your plan & interests', 'snf-club-circuit' ); ?>
 						</h2>
 						<p class="snfcc-checkout-panel__lede">
-							<?php esc_html_e( 'Select every lane that fits.', 'snf-club-circuit' ); ?>
+							<?php esc_html_e( 'One plan per reciprocal desk. Select every interest that fits.', 'snf-club-circuit' ); ?>
 						</p>
 						<div class="snfcc-checkout-panel__fields snfcc-checkout-panel__fields--interests" data-checkout-interests-mount>
 							<?php
 							$interest_options = snfcc_interest_options();
 							$selected_club    = $club_slug;
+							$selected_plan    = $plan_id;
+							if ( ! $selected_plan && $selected_club ) {
+								foreach ( snfcc_membership_plans() as $candidate ) {
+									if ( (string) ( $candidate['club_slug'] ?? '' ) === $selected_club ) {
+										$selected_plan = (string) $candidate['id'];
+										break;
+									}
+								}
+							}
 							?>
+							<p class="form-row form-row-wide validate-required" id="snfcc_plan_choice_field">
+								<label for="snfcc_plan_choice">
+									<?php esc_html_e( 'Membership plan', 'snf-club-circuit' ); ?>&nbsp;<abbr class="required" title="<?php esc_attr_e( 'required', 'woocommerce' ); ?>">*</abbr>
+								</label>
+								<select name="snfcc_plan_choice" id="snfcc_plan_choice" required data-snfcc-plan-choice>
+									<option value=""><?php esc_html_e( 'Select plan…', 'snf-club-circuit' ); ?></option>
+									<?php foreach ( snfcc_membership_plans_ordered() as $option ) : ?>
+										<option
+											value="<?php echo esc_attr( (string) $option['id'] ); ?>"
+											data-club="<?php echo esc_attr( (string) $option['club_slug'] ); ?>"
+											<?php selected( $selected_plan, (string) $option['id'] ); ?>
+										>
+											<?php
+											echo esc_html(
+												sprintf(
+													/* translators: 1: plan label, 2: annual price */
+													__( '%1$s — $%2$s / year', 'snf-club-circuit' ),
+													(string) $option['label'],
+													number_format( (float) $option['annual'], 2 )
+												)
+											);
+											?>
+										</option>
+									<?php endforeach; ?>
+								</select>
+							</p>
+							<input type="hidden" name="snfcc_club_choice" id="snfcc_club_choice" value="<?php echo esc_attr( $selected_club ); ?>">
 							<p class="form-row form-row-wide validate-required" id="snfcc_interests_field" data-priority="10">
 								<label for="snfcc_interests_interstate-travel">
 									<?php esc_html_e( 'Interests', 'snf-club-circuit' ); ?>&nbsp;<abbr class="required" title="<?php esc_attr_e( 'required', 'woocommerce' ); ?>">*</abbr>
@@ -130,19 +186,6 @@ $steps     = array(
 									<?php endforeach; ?>
 								</span>
 							</p>
-							<p class="form-row form-row-wide validate-required" id="snfcc_club_choice_field">
-								<label for="snfcc_club_choice">
-									<?php esc_html_e( 'Membership of choice', 'snf-club-circuit' ); ?>&nbsp;<abbr class="required" title="<?php esc_attr_e( 'required', 'woocommerce' ); ?>">*</abbr>
-								</label>
-								<select name="snfcc_club_choice" id="snfcc_club_choice" required>
-									<option value=""><?php esc_html_e( 'Select club…', 'snf-club-circuit' ); ?></option>
-									<?php foreach ( snfcc_get_clubs_ordered() as $option ) : ?>
-										<option value="<?php echo esc_attr( (string) $option['slug'] ); ?>" <?php selected( $selected_club, (string) $option['slug'] ); ?>>
-											<?php echo esc_html( (string) $option['title'] ); ?>
-										</option>
-									<?php endforeach; ?>
-								</select>
-							</p>
 						</div>
 					</section>
 
@@ -154,10 +197,10 @@ $steps     = array(
 						aria-labelledby="snfcc-checkout-step-billing-title"
 					>
 						<h2 id="snfcc-checkout-step-billing-title" class="snfcc-display snfcc-wc-subtitle">
-							<?php esc_html_e( 'Billing for membership hold', 'snf-club-circuit' ); ?>
+							<?php esc_html_e( 'Billing for your application', 'snf-club-circuit' ); ?>
 						</h2>
 						<p class="snfcc-checkout-panel__lede">
-							<?php esc_html_e( 'Authorize your card for review. Membership stays on hold for at least two weeks — charged only if approved.', 'snf-club-circuit' ); ?>
+							<?php esc_html_e( 'Authorize your card for $1,000 annual membership review. Application stays on hold for at least two weeks — charged only if approved.', 'snf-club-circuit' ); ?>
 						</p>
 						<div class="snfcc-checkout-panel__fields snfcc-checkout-panel__fields--billing" data-checkout-billing-mount></div>
 						<div class="snfcc-checkout-panel__pay" data-checkout-pay-mount></div>
@@ -176,9 +219,9 @@ $steps     = array(
 
 				<aside class="snfcc-wc-checkout__review" aria-label="<?php esc_attr_e( 'Order summary', 'snf-club-circuit' ); ?>">
 					<?php do_action( 'woocommerce_checkout_before_order_review_heading' ); ?>
-					<h2 id="order_review_heading" class="snfcc-display snfcc-wc-subtitle"><?php esc_html_e( 'Hold summary', 'snf-club-circuit' ); ?></h2>
+					<h2 id="order_review_heading" class="snfcc-display snfcc-wc-subtitle"><?php esc_html_e( 'Application summary', 'snf-club-circuit' ); ?></h2>
 					<p class="snfcc-checkout-panel__lede">
-						<?php esc_html_e( 'Authorization hold · desk review ≥ 14 days', 'snf-club-circuit' ); ?>
+						<?php esc_html_e( '$1,000 / year · $250 / event · desk review ≥ 14 days', 'snf-club-circuit' ); ?>
 					</p>
 					<?php do_action( 'woocommerce_checkout_before_order_review' ); ?>
 					<div id="order_review" class="woocommerce-checkout-review-order" data-checkout-order-review>

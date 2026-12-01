@@ -131,7 +131,23 @@
     );
   };
 
+  const syncPlanToClub = () => {
+    const plan = root.querySelector("#snfcc_plan_choice");
+    const club = root.querySelector("#snfcc_club_choice");
+    if (!plan || !club) return;
+    const selected = plan.options[plan.selectedIndex];
+    const clubSlug = selected ? selected.getAttribute("data-club") || "" : "";
+    club.value = clubSlug;
+  };
+
   const validateInterests = () => {
+    const plan = root.querySelector("#snfcc_plan_choice");
+    if (plan && !plan.value) {
+      setError("Select a membership plan.");
+      plan.focus();
+      return false;
+    }
+    syncPlanToClub();
     const checked = root.querySelectorAll('input[name="snfcc_interests[]"]:checked');
     if (!checked.length) {
       setError("Select at least one interest.");
@@ -141,8 +157,8 @@
     }
     const club = root.querySelector("#snfcc_club_choice");
     if (club && !club.value) {
-      setError("Select the membership of your choice.");
-      club.focus();
+      setError("Select a valid reciprocal plan.");
+      if (plan) plan.focus();
       return false;
     }
     setError("");
@@ -189,7 +205,7 @@
       nextBtn.hidden = step >= totalSteps;
       nextBtn.textContent =
         step === 1
-          ? "Continue to interests"
+          ? "Continue to plan"
           : step === 2
             ? "Continue to billing"
             : "Continue";
@@ -282,4 +298,10 @@
       if (validateStep(step)) goTo(step + 1);
     }
   });
+
+  const planSelect = root.querySelector("#snfcc_plan_choice");
+  if (planSelect) {
+    planSelect.addEventListener("change", syncPlanToClub);
+    syncPlanToClub();
+  }
 })();

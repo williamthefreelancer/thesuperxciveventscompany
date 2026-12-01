@@ -9,11 +9,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SNFCC_VERSION', '1.9.0' );
+define( 'SNFCC_VERSION', '1.9.1' );
 define( 'SNFCC_DIR', get_template_directory() );
 define( 'SNFCC_URI', get_template_directory_uri() );
 
 require_once SNFCC_DIR . '/inc/clubs.php';
+require_once SNFCC_DIR . '/inc/membership/plans.php';
 require_once SNFCC_DIR . '/inc/setup.php';
 require_once SNFCC_DIR . '/inc/seed.php';
 require_once SNFCC_DIR . '/inc/login.php';

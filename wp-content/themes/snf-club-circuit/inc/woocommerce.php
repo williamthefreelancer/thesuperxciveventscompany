@@ -230,14 +230,14 @@ function snfcc_membership_hold_checkout_fields( $fields ) {
 add_filter( 'woocommerce_checkout_fields', 'snfcc_membership_hold_checkout_fields', 30 );
 
 /**
- * Ensure membership product is in cart when opening checkout.
+ * Ensure membership product is in cart when opening cart or checkout.
  */
 function snfcc_ensure_membership_in_cart() {
 	if ( is_admin() || ! function_exists( 'WC' ) || ! WC()->cart ) {
 		return;
 	}
 
-	if ( ! is_checkout() || is_wc_endpoint_url() ) {
+	if ( ( ! is_checkout() && ! is_cart() ) || is_wc_endpoint_url() ) {
 		return;
 	}
 
@@ -266,7 +266,7 @@ function snfcc_ensure_membership_in_cart() {
 add_action( 'template_redirect', 'snfcc_ensure_membership_in_cart', 20 );
 
 /**
- * Validate interests + club choice on checkout.
+ * Validate interests + plan / club choice on checkout.
  */
 function snfcc_validate_membership_hold_fields() {
 	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce checkout nonce handled upstream.
@@ -279,15 +279,26 @@ function snfcc_validate_membership_hold_fields() {
 		wc_add_notice( __( 'Select at least one interest.', 'snf-club-circuit' ), 'error' );
 	}
 
+	$plan = isset( $_POST['snfcc_plan_choice'] ) ? sanitize_title( wp_unslash( (string) $_POST['snfcc_plan_choice'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
 	$club = isset( $_POST['snfcc_club_choice'] ) ? sanitize_title( wp_unslash( (string) $_POST['snfcc_club_choice'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+
+	$plan_row = $plan ? snfcc_get_membership_plan( $plan ) : null;
+	if ( $plan_row ) {
+		$club = (string) ( $plan_row['club_slug'] ?? $club );
+	}
+
+	if ( ! $plan_row ) {
+		wc_add_notice( __( 'Select a membership plan.', 'snf-club-circuit' ), 'error' );
+	}
+
 	if ( ! $club || ! snfcc_get_club( $club ) ) {
-		wc_add_notice( __( 'Select the membership of your choice.', 'snf-club-circuit' ), 'error' );
+		wc_add_notice( __( 'Select a valid reciprocal plan desk.', 'snf-club-circuit' ), 'error' );
 	}
 }
 add_action( 'woocommerce_checkout_process', 'snfcc_validate_membership_hold_fields' );
 
 /**
- * Persist hold metadata on the order.
+ * Persist application metadata on the order.
  *
  * @param int $order_id Order ID.
  */
@@ -303,7 +314,16 @@ function snfcc_save_membership_hold_meta( $order_id ) {
 	$allowed   = array_keys( snfcc_interest_options() );
 	$interests = array_values( array_intersect( $interests, $allowed ) );
 
+	$plan = isset( $_POST['snfcc_plan_choice'] ) ? sanitize_title( wp_unslash( (string) $_POST['snfcc_plan_choice'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
 	$club = isset( $_POST['snfcc_club_choice'] ) ? sanitize_title( wp_unslash( (string) $_POST['snfcc_club_choice'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+
+	$plan_row = $plan ? snfcc_get_membership_plan( $plan ) : null;
+	if ( $plan_row ) {
+		$club = (string) ( $plan_row['club_slug'] ?? $club );
+	} else {
+		$plan = '';
+	}
+
 	if ( ! snfcc_get_club( $club ) ) {
 		$club = '';
 	}
@@ -311,13 +331,15 @@ function snfcc_save_membership_hold_meta( $order_id ) {
 	$review_until = time() + ( DAY_IN_SECONDS * 14 );
 
 	$order->update_meta_data( '_snfcc_interests', $interests );
+	$order->update_meta_data( '_snfcc_plan_choice', $plan );
 	$order->update_meta_data( '_snfcc_club_choice', $club );
 	$order->update_meta_data( '_snfcc_membership_hold', 'yes' );
 	$order->update_meta_data( '_snfcc_review_until', $review_until );
 	$order->add_order_note(
 		sprintf(
-			/* translators: 1: club slug, 2: review date */
-			__( 'Membership hold placed for %1$s. Desk review until at least %2$s. Card authorized — charge only after approval (Soho House-style application hold).', 'snf-club-circuit' ),
+			/* translators: 1: plan id, 2: club slug, 3: review date */
+			__( 'Membership application for plan %1$s (%2$s). Desk review until at least %3$s. Card authorized — charge only after approval.', 'snf-club-circuit' ),
+			$plan ? $plan : 'unspecified',
 			$club ? $club : 'unspecified',
 			gmdate( 'Y-m-d', $review_until )
 		)
@@ -327,6 +349,9 @@ function snfcc_save_membership_hold_meta( $order_id ) {
 	if ( $order->get_user_id() && $club ) {
 		update_user_meta( $order->get_user_id(), SNFCC_HOME_CLUB, $club );
 		update_user_meta( $order->get_user_id(), SNFCC_MEMBERSHIP_STATUS, 'on_hold' );
+		if ( $plan ) {
+			update_user_meta( $order->get_user_id(), '_snfcc_plan_choice', $plan );
+		}
 	}
 }
 add_action( 'woocommerce_checkout_update_order_meta', 'snfcc_save_membership_hold_meta', 20 );
