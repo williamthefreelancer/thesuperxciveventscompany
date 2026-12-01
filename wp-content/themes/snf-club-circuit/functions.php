@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SNFCC_VERSION', '1.10.1' );
+define( 'SNFCC_VERSION', '1.10.2' );
 define( 'SNFCC_DIR', get_template_directory() );
 define( 'SNFCC_URI', get_template_directory_uri() );
 

@@ -22,6 +22,16 @@ function snfcc_woocommerce_setup() {
 add_action( 'after_setup_theme', 'snfcc_woocommerce_setup' );
 
 /**
+ * Keep cart/checkout live — membership applications cannot sit behind Coming Soon.
+ */
+function snfcc_disable_woocommerce_coming_soon() {
+	if ( 'yes' === get_option( 'woocommerce_coming_soon' ) ) {
+		update_option( 'woocommerce_coming_soon', 'no' );
+	}
+}
+add_action( 'init', 'snfcc_disable_woocommerce_coming_soon', 5 );
+
+/**
  * Enqueue WooCommerce-specific styles on relevant pages.
  */
 function snfcc_enqueue_woocommerce_assets() {
