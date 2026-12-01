@@ -21,6 +21,116 @@ define( 'SNFCC_MEMBERSHIP_REMINDERS', '_snfcc_membership_reminders_sent' );
 define( 'SNFCC_PRODUCT_IS_MEMBERSHIP', '_snfcc_is_membership' );
 define( 'SNFCC_PRODUCT_DURATION_DAYS', '_snfcc_membership_duration_days' );
 define( 'SNFCC_HOME_CLUB', '_snfcc_home_club' );
+define( 'SNFCC_MEMBERSHIP_NUMBER', '_snfcc_membership_number' );
+
+/**
+ * Alphabet for five-character membership numbers (no ambiguous 0/O/1/I).
+ *
+ * @return string
+ */
+function snfcc_membership_number_alphabet() {
+	return '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+}
+
+/**
+ * Generate a unique five-character membership number.
+ *
+ * @return string
+ */
+function snfcc_generate_membership_number() {
+	$alphabet = snfcc_membership_number_alphabet();
+	$max      = strlen( $alphabet ) - 1;
+
+	for ( $attempt = 0; $attempt < 40; $attempt++ ) {
+		$code = '';
+		for ( $i = 0; $i < 5; $i++ ) {
+			$code .= $alphabet[ random_int( 0, $max ) ];
+		}
+		$existing = get_users(
+			array(
+				'meta_key'   => SNFCC_MEMBERSHIP_NUMBER,
+				'meta_value' => $code,
+				'number'     => 1,
+				'fields'     => 'ID',
+			)
+		);
+		if ( empty( $existing ) ) {
+			return $code;
+		}
+	}
+
+	return strtoupper( substr( wp_generate_password( 5, false, false ), 0, 5 ) );
+}
+
+/**
+ * Ensure a user has a membership number; create one if missing.
+ *
+ * @param int $user_id User ID.
+ * @return string
+ */
+function snfcc_ensure_user_membership_number( $user_id ) {
+	$user_id = absint( $user_id );
+	if ( ! $user_id ) {
+		return '';
+	}
+
+	$existing = strtoupper( (string) get_user_meta( $user_id, SNFCC_MEMBERSHIP_NUMBER, true ) );
+	if ( preg_match( '/^[A-Z0-9]{5}$/', $existing ) ) {
+		return $existing;
+	}
+
+	$code = snfcc_generate_membership_number();
+	update_user_meta( $user_id, SNFCC_MEMBERSHIP_NUMBER, $code );
+	return $code;
+}
+
+/**
+ * Find a member by club + membership number + legal name.
+ *
+ * @param string $club_slug Club slug.
+ * @param string $number    Five-character membership number.
+ * @param string $first     First name.
+ * @param string $last      Last name.
+ * @return WP_User|null
+ */
+function snfcc_find_member_by_credentials( $club_slug, $number, $first, $last ) {
+	$club_slug = sanitize_title( $club_slug );
+	$number    = strtoupper( preg_replace( '/[^A-Za-z0-9]/', '', (string) $number ) );
+	$first     = strtolower( trim( (string) $first ) );
+	$last      = strtolower( trim( (string) $last ) );
+
+	if ( ! $club_slug || 5 !== strlen( $number ) || '' === $first || '' === $last ) {
+		return null;
+	}
+
+	$users = get_users(
+		array(
+			'meta_key'   => SNFCC_MEMBERSHIP_NUMBER,
+			'meta_value' => $number,
+			'number'     => 5,
+		)
+	);
+
+	foreach ( $users as $user ) {
+		if ( ! $user instanceof WP_User ) {
+			continue;
+		}
+
+		$home = snfcc_get_user_home_club_slug( $user->ID );
+		if ( $home && $home !== $club_slug ) {
+			continue;
+		}
+
+		$user_first = strtolower( trim( (string) $user->first_name ) );
+		$user_last  = strtolower( trim( (string) $user->last_name ) );
+
+		if ( $user_first === $first && $user_last === $last ) {
+			return $user;
+		}
+	}
+
+	return null;
+}
 
 /**
  * Stored home-club slug for a user.

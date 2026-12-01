@@ -14,6 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 function snfcc_seed_on_switch() {
 	$inquire_template = 'page-templates/template-inquire.php';
+	$login_template   = 'page-templates/template-member-login.php';
 
 	$pages = array(
 		'home' => array(
@@ -25,6 +26,11 @@ function snfcc_seed_on_switch() {
 			'title'    => __( 'Inquire', 'snf-club-circuit' ),
 			'content'  => '',
 			'template' => $inquire_template,
+		),
+		'member-login' => array(
+			'title'    => __( 'Member Login', 'snf-club-circuit' ),
+			'content'  => '',
+			'template' => $login_template,
 		),
 	);
 

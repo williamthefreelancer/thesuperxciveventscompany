@@ -44,4 +44,29 @@
   } else {
     revealItems.forEach((el) => el.classList.add("is-visible"));
   }
+
+  document.querySelectorAll("[data-snfcc-help-toggle]").forEach((button) => {
+    const panelId = button.getAttribute("aria-controls");
+    const panel = panelId ? document.getElementById(panelId) : null;
+    if (!panel) return;
+
+    button.addEventListener("click", () => {
+      const open = button.getAttribute("aria-expanded") === "true";
+      button.setAttribute("aria-expanded", String(!open));
+      panel.hidden = open;
+    });
+  });
+
+  const membershipInput = document.getElementById("snfcc_membership_number");
+  if (membershipInput) {
+    membershipInput.addEventListener("input", () => {
+      const cleaned = membershipInput.value
+        .toUpperCase()
+        .replace(/[^A-Z0-9]/g, "")
+        .slice(0, 5);
+      if (membershipInput.value !== cleaned) {
+        membershipInput.value = cleaned;
+      }
+    });
+  }
 })();

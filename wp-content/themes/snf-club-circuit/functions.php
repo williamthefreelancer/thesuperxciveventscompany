@@ -9,13 +9,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SNFCC_VERSION', '1.4.5' );
+define( 'SNFCC_VERSION', '1.4.6' );
 define( 'SNFCC_DIR', get_template_directory() );
 define( 'SNFCC_URI', get_template_directory_uri() );
 
 require_once SNFCC_DIR . '/inc/clubs.php';
 require_once SNFCC_DIR . '/inc/setup.php';
 require_once SNFCC_DIR . '/inc/seed.php';
+require_once SNFCC_DIR . '/inc/login.php';
 
 /**
  * Load WooCommerce + membership foundation when WooCommerce is active.
@@ -83,6 +84,9 @@ function snfcc_body_classes( $classes ) {
 	if ( function_exists( 'snfcc_is_account_portal' ) && snfcc_is_account_portal() ) {
 		// Distinct from .snfcc-portal layout shell — body must not share that class.
 		$classes[] = 'snfcc-is-portal';
+	}
+	if ( is_page_template( 'page-templates/template-member-login.php' ) || is_page( 'member-login' ) ) {
+		$classes[] = 'snfcc-login';
 	}
 	return $classes;
 }

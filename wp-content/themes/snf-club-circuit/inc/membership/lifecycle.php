@@ -80,6 +80,11 @@ function snfcc_grant_membership_from_order( $order_id ) {
 	update_user_meta( $user_id, SNFCC_MEMBERSHIP_ORDER_ID, $order_id );
 	delete_user_meta( $user_id, SNFCC_MEMBERSHIP_REMINDERS );
 
+	$membership_number = snfcc_ensure_user_membership_number( $user_id );
+	if ( $membership_number ) {
+		$order->update_meta_data( '_snfcc_membership_number', $membership_number );
+	}
+
 	$order->update_meta_data( '_snfcc_membership_granted', 'yes' );
 	$order->update_meta_data( '_snfcc_membership_expires_at', $expires_at );
 	$order->add_order_note(
