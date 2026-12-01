@@ -28,11 +28,30 @@ function snfcc_qualification_event_slug() {
 }
 
 /**
+ * Free XCIV Social account application URL.
+ *
+ * @return string
+ */
+function snfcc_get_xciv_social_account_url() {
+	$sites = function_exists( 'snfcc_get_xciv_network_sites' ) ? snfcc_get_xciv_network_sites() : array();
+	$home  = ! empty( $sites['xcivsocial']['home_url'] ) ? (string) $sites['xcivsocial']['home_url'] : 'https://xcivsocial.com/';
+	$url   = trailingslashit( $home ) . 'request-admission/';
+
+	/**
+	 * Filter the XCIV Social free-account application URL.
+	 *
+	 * @param string $url Account URL.
+	 */
+	return apply_filters( 'snfcc_xciv_social_account_url', $url );
+}
+
+/**
  * Qualification funnel steps shown publicly.
  *
  * @return array<int, array{key:string,title:string,body:string,cta_label?:string,cta_url?:string}>
  */
 function snfcc_qualification_steps() {
+	$account  = snfcc_get_xciv_social_account_url();
 	$waitlist = function_exists( 'snfcc_get_xciv_social_waitlist_url' )
 		? snfcc_get_xciv_social_waitlist_url( snfcc_qualification_event_slug() )
 		: 'https://xcivsocial.com/';
@@ -40,22 +59,22 @@ function snfcc_qualification_steps() {
 	$steps = array(
 		array(
 			'key'       => 'social',
-			'title'     => __( 'Create your XCIV Social account', 'snf-club-circuit' ),
-			'body'      => __( 'If you do not already have one, open XCIV Social and create an account so the desk can recognize you on the circuit.', 'snf-club-circuit' ),
-			'cta_label' => __( 'Open XCIV Social', 'snf-club-circuit' ),
-			'cta_url'   => 'https://xcivsocial.com/',
+			'title'     => __( 'Create a free XCIV Social account', 'snf-club-circuit' ),
+			'body'      => __( 'This club portal is for members. If you do not have an account yet, apply for a free XCIV Social account at xcivsocial.com first.', 'snf-club-circuit' ),
+			'cta_label' => __( 'Apply at xcivsocial.com', 'snf-club-circuit' ),
+			'cta_url'   => $account,
 		),
 		array(
 			'key'       => 'event',
-			'title'     => __( 'Attend The Township Backways Route', 'snf-club-circuit' ),
-			'body'      => __( 'Join the waiting list and attend the event on XCIV Social. Attendance is what unlocks membership inquiry.', 'snf-club-circuit' ),
-			'cta_label' => __( 'Join waiting list', 'snf-club-circuit' ),
+			'title'     => __( 'Attend The Township Backways Route with William', 'snf-club-circuit' ),
+			'body'      => __( 'Join the upcoming gathering — The Township Backways Route — with William. You need to attend before club membership can open.', 'snf-club-circuit' ),
+			'cta_label' => __( 'Join the gathering waitlist', 'snf-club-circuit' ),
 			'cta_url'   => $waitlist,
 		),
 		array(
 			'key'   => 'invite',
-			'title' => __( 'Receive your inquiry link', 'snf-club-circuit' ),
-			'body'  => __( 'After you attend, the desk sends a private inquire link by email or SMS. Use that link to submit your membership request.', 'snf-club-circuit' ),
+			'title' => __( 'William sends details and approves membership', 'snf-club-circuit' ),
+			'body'  => __( 'After you attend, William sends the membership details and manually approves you when you sign up. There is no self-serve membership application before that.', 'snf-club-circuit' ),
 		),
 	);
 
@@ -365,6 +384,22 @@ function snfcc_ensure_qualify_page() {
 	$page     = get_page_by_path( 'get-qualified' );
 
 	if ( ! $page instanceof WP_Post ) {
+		$trashed = get_posts(
+			array(
+				'name'           => 'get-qualified',
+				'post_type'      => 'page',
+				'post_status'    => 'trash',
+				'posts_per_page' => 1,
+			)
+		);
+		if ( ! empty( $trashed[0] ) && $trashed[0] instanceof WP_Post ) {
+			wp_untrash_post( (int) $trashed[0]->ID );
+			wp_publish_post( (int) $trashed[0]->ID );
+			$page = get_post( (int) $trashed[0]->ID );
+		}
+	}
+
+	if ( ! $page instanceof WP_Post ) {
 		$page_id = wp_insert_post(
 			array(
 				'post_title'   => __( 'Get Qualified', 'snf-club-circuit' ),
@@ -379,7 +414,18 @@ function snfcc_ensure_qualify_page() {
 			update_post_meta( $page_id, '_wp_page_template', $template );
 		}
 	} else {
+		if ( 'publish' !== $page->post_status ) {
+			wp_publish_post( (int) $page->ID );
+		}
 		update_post_meta( $page->ID, '_wp_page_template', $template );
+		if ( $page->post_title !== __( 'Get Qualified', 'snf-club-circuit' ) ) {
+			wp_update_post(
+				array(
+					'ID'         => (int) $page->ID,
+					'post_title' => __( 'Get Qualified', 'snf-club-circuit' ),
+				)
+			);
+		}
 	}
 
 	update_option( 'snfcc_qualify_templated', SNFCC_VERSION, false );

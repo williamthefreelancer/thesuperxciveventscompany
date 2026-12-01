@@ -39,8 +39,9 @@ add_action( 'init', 'snfcc_maybe_reseed_pages', 25 );
  * @param bool $force_menus Rebuild menus even if pages already exist.
  */
 function snfcc_seed_circuit_pages( $force_menus = false ) {
-	$club_template  = 'page-templates/template-club-inquiry.php';
-	$login_template = 'page-templates/template-member-login.php';
+	$club_template    = 'page-templates/template-club-inquiry.php';
+	$login_template   = 'page-templates/template-member-login.php';
+	$qualify_template = 'page-templates/template-qualify.php';
 
 	$pages = array(
 		'home' => array(
@@ -50,6 +51,10 @@ function snfcc_seed_circuit_pages( $force_menus = false ) {
 		'member-login' => array(
 			'title'    => __( 'Member Login', 'snf-club-circuit' ),
 			'template' => $login_template,
+		),
+		'get-qualified' => array(
+			'title'    => __( 'Get Qualified', 'snf-club-circuit' ),
+			'template' => $qualify_template,
 		),
 	);
 
@@ -111,12 +116,13 @@ function snfcc_seed_circuit_pages( $force_menus = false ) {
 }
 
 /**
- * Trash non-essential pages (keep WooCommerce + home + clubs + member-login).
+ * Trash non-essential pages (keep WooCommerce + home + clubs + member-login + get-qualified).
  */
 function snfcc_retire_obsolete_pages() {
 	$keep = array(
 		'home',
 		'member-login',
+		'get-qualified',
 		'shop',
 		'cart',
 		'checkout',
@@ -160,14 +166,14 @@ function snfcc_retire_obsolete_pages() {
 		}
 
 		// Retire legacy marketing pages that duplicate the inquiry home.
-		if ( in_array( $slug, array( 'inquire', 'get-qualified', 'sample-page' ), true ) ) {
+		if ( in_array( $slug, array( 'inquire', 'sample-page' ), true ) ) {
 			wp_trash_post( $page_id );
 			continue;
 		}
 
 		// Trash unknown non-WC pages to prevent duplicates.
 		$template = (string) get_post_meta( $page_id, '_wp_page_template', true );
-		if ( in_array( $template, array( 'page-templates/template-inquire.php', 'page-templates/template-qualify.php' ), true ) ) {
+		if ( 'page-templates/template-inquire.php' === $template ) {
 			wp_trash_post( $page_id );
 		}
 	}

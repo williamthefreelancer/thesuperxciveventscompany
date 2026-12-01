@@ -159,15 +159,15 @@ add_action( 'admin_post_nopriv_snfcc_inquire', 'snfcc_handle_inquire' );
 add_action( 'admin_post_snfcc_inquire', 'snfcc_handle_inquire' );
 
 /**
- * Legacy /inquire/ and /get-qualified/ URLs redirect to the inquiry home.
+ * Legacy /inquire/ URL redirects to the qualification path.
  */
 function snfcc_redirect_retired_inquiry_pages() {
 	if ( is_admin() || wp_doing_ajax() ) {
 		return;
 	}
 
-	if ( is_page( array( 'inquire', 'get-qualified' ) ) ) {
-		wp_safe_redirect( home_url( '/' ), 301 );
+	if ( is_page( 'inquire' ) ) {
+		wp_safe_redirect( snfcc_get_page_url( 'get-qualified' ), 301 );
 		exit;
 	}
 }

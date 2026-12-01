@@ -170,9 +170,9 @@ $qualify_url = snfcc_get_page_url( 'get-qualified' );
 	</div>
 
 	<p class="snfcc-login-desk__qualify">
-		<?php esc_html_e( 'No membership yet?', 'snf-club-circuit' ); ?>
+		<?php esc_html_e( 'No account yet?', 'snf-club-circuit' ); ?>
 		<a href="<?php echo esc_url( $qualify_url ); ?>">
-			<?php esc_html_e( 'Get qualified via XCIV Social', 'snf-club-circuit' ); ?>
+			<?php esc_html_e( 'Create a free XCIV Social account & attend with William', 'snf-club-circuit' ); ?>
 		</a>
 	</p>
 </div>
