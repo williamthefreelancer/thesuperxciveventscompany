@@ -131,12 +131,23 @@ $steps = array(
 							$interest_options = snfcc_interest_options();
 							$selected_club    = $club_slug;
 							$selected_plan    = $plan_id;
+							$prefill          = function_exists( 'snfcc_get_application_prefill' ) ? snfcc_get_application_prefill() : array();
+							$prefill_interests = isset( $prefill['interests'] ) && is_array( $prefill['interests'] ) ? $prefill['interests'] : array();
+							if ( ! $selected_plan && ! empty( $prefill['plan'] ) ) {
+								$selected_plan = sanitize_title( (string) $prefill['plan'] );
+							}
 							if ( ! $selected_plan && $selected_club ) {
 								foreach ( snfcc_membership_plans() as $candidate ) {
 									if ( (string) ( $candidate['club_slug'] ?? '' ) === $selected_club ) {
 										$selected_plan = (string) $candidate['id'];
 										break;
 									}
+								}
+							}
+							if ( $selected_plan && ! $selected_club ) {
+								$plan_row = snfcc_get_membership_plan( $selected_plan );
+								if ( $plan_row ) {
+									$selected_club = (string) ( $plan_row['club_slug'] ?? '' );
 								}
 							}
 							?>
@@ -180,6 +191,7 @@ $steps = array(
 												id="snfcc_interests_<?php echo esc_attr( $value ); ?>"
 												value="<?php echo esc_attr( $value ); ?>"
 												data-interest-required="1"
+												<?php checked( in_array( $value, $prefill_interests, true ) ); ?>
 											>
 											<span><?php echo esc_html( $label ); ?></span>
 										</label>

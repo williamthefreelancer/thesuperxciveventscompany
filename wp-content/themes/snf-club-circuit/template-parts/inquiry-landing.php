@@ -53,7 +53,8 @@ $is_home    = empty( $club['slug'] );
 			'image'               => (string) ( $club['hero_image'] ?? '' ),
 			'image_alt'           => $club_title,
 			'cta_label'           => __( 'Start your application', 'snf-club-circuit' ),
-			'cta_url'             => snfcc_membership_cart_url(),
+			'cta_url'             => '#apply',
+			'cta_open_application'=> true,
 			'cta_secondary_label' => is_user_logged_in() ? __( 'Portal', 'snf-club-circuit' ) : __( 'Member Login', 'snf-club-circuit' ),
 			'cta_secondary_url'   => is_user_logged_in() ? $portal_url : snfcc_get_page_url( 'member-login' ),
 		)
@@ -95,7 +96,7 @@ $is_home    = empty( $club['slug'] );
 			</ol>
 
 			<p class="snfcc-inquiry__path-cta">
-				<a class="snfcc-btn snfcc-btn--solid" href="<?php echo esc_url( snfcc_membership_cart_url() ); ?>">
+				<a class="snfcc-btn snfcc-btn--solid" href="#apply" data-snfcc-application-open>
 					<?php esc_html_e( 'Start your application', 'snf-club-circuit' ); ?>
 				</a>
 			</p>
@@ -175,7 +176,7 @@ $is_home    = empty( $club['slug'] );
 				</p>
 			</div>
 			<div class="snfcc-inquiry__cta-actions">
-				<a id="snfcc-hold-form" class="snfcc-btn snfcc-btn--solid" href="<?php echo esc_url( snfcc_membership_cart_url() ); ?>">
+				<a id="snfcc-hold-form" class="snfcc-btn snfcc-btn--solid" href="#apply" data-snfcc-application-open>
 					<?php esc_html_e( 'Start your application', 'snf-club-circuit' ); ?>
 				</a>
 				<a class="snfcc-btn" href="tel:9804619980">980-461-9980</a>

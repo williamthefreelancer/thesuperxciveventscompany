@@ -1,0 +1,340 @@
+/* Multi-step application popup — courier-style modal for Club Circuit */
+
+.snfcc-app-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: grid;
+  place-items: end center;
+  padding: 1rem;
+  background: rgba(12, 8, 8, 0.78);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.snfcc-app-modal.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.snfcc-app-modal__panel {
+  position: relative;
+  width: min(100%, 40rem);
+  max-height: min(92vh, 54rem);
+  overflow: auto;
+  margin-bottom: 0.5rem;
+  padding: 1.5rem 1.35rem 1.75rem;
+  background: linear-gradient(180deg, #4a3332 0%, #1b1313 55%);
+  border: 1px solid var(--snfcc-border);
+  color: var(--snfcc-ink);
+  transform: translateY(1.25rem);
+  transition: transform 0.22s ease;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+}
+
+.snfcc-app-modal.is-open .snfcc-app-modal__panel {
+  transform: translateY(0);
+}
+
+.snfcc-app-modal__close {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  font: inherit;
+  font-size: 1.35rem;
+  line-height: 1;
+  color: var(--snfcc-ink);
+  background: transparent;
+  border: 1px solid var(--snfcc-border);
+  cursor: pointer;
+}
+
+.snfcc-app-modal__close:hover,
+.snfcc-app-modal__close:focus-visible {
+  border-color: var(--snfcc-cream);
+  color: var(--snfcc-cream);
+  outline: none;
+}
+
+.snfcc-app-modal__eyebrow {
+  margin: 0 0 0.35rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--snfcc-ink-muted);
+}
+
+.snfcc-app-modal__title {
+  margin: 0 2rem 1.15rem 0;
+  font-size: clamp(1.85rem, 4vw, 2.4rem);
+}
+
+.snfcc-app-form__progress {
+  margin-bottom: 1.15rem;
+}
+
+.snfcc-app-form__steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.snfcc-app-form__step-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid var(--snfcc-border);
+  color: var(--snfcc-ink-soft);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.snfcc-app-form__step-item.is-active,
+.snfcc-app-form__step-item.is-complete {
+  border-color: var(--snfcc-cream);
+  color: var(--snfcc-cream);
+}
+
+.snfcc-app-form__step-item.is-complete {
+  opacity: 0.85;
+}
+
+.snfcc-app-form__step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border: 1px solid currentColor;
+  font-size: 0.68rem;
+}
+
+.snfcc-app-form__step-status {
+  margin: 0.65rem 0 0;
+  font-size: 0.85rem;
+  color: var(--snfcc-ink-muted);
+}
+
+.snfcc-app-form__section {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.snfcc-app-form__legend {
+  margin: 0 0 0.65rem;
+  padding: 0;
+  font-family: var(--snfcc-font-display);
+  font-size: 1.35rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.snfcc-app-form__hint {
+  margin: 0 0 1rem;
+  color: var(--snfcc-ink-muted);
+  font-size: 0.92rem;
+}
+
+.snfcc-app-form__choices {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.snfcc-app-form__choice {
+  display: block;
+  cursor: pointer;
+}
+
+.snfcc-app-form__choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.snfcc-app-form__choice-body {
+  display: grid;
+  gap: 0.28rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--snfcc-border);
+  background: rgba(27, 19, 19, 0.35);
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.snfcc-app-form__choice:hover .snfcc-app-form__choice-body,
+.snfcc-app-form__choice input:focus-visible + .snfcc-app-form__choice-body {
+  border-color: rgba(243, 235, 232, 0.55);
+}
+
+.snfcc-app-form__choice input:checked + .snfcc-app-form__choice-body {
+  border-color: var(--snfcc-cream);
+  background: rgba(243, 235, 232, 0.1);
+}
+
+.snfcc-app-form__choice-label {
+  font-family: var(--snfcc-font-display);
+  font-size: 1.2rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.snfcc-app-form__choice-desc,
+.snfcc-app-form__choice-price {
+  font-size: 0.88rem;
+  color: var(--snfcc-ink-muted);
+}
+
+.snfcc-app-form__choice-price {
+  color: var(--snfcc-cream);
+}
+
+.snfcc-app-form__row {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 0.85rem;
+}
+
+.snfcc-app-form__row label {
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--snfcc-ink-muted);
+}
+
+.snfcc-app-form__row input {
+  width: 100%;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--snfcc-border);
+  background: rgba(27, 19, 19, 0.55);
+  color: var(--snfcc-ink);
+  font: inherit;
+}
+
+.snfcc-app-form__row input:focus {
+  outline: 1px solid var(--snfcc-cream);
+  border-color: var(--snfcc-cream);
+}
+
+.snfcc-app-form__grid {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.snfcc-app-form__interests {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.snfcc-app-form__interest {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--snfcc-border);
+  background: rgba(27, 19, 19, 0.35);
+  cursor: pointer;
+}
+
+.snfcc-app-form__interest:has(input:checked) {
+  border-color: var(--snfcc-cream);
+  background: rgba(243, 235, 232, 0.1);
+}
+
+.snfcc-app-form__interest input {
+  margin-top: 0.2rem;
+  accent-color: var(--snfcc-cream);
+}
+
+.snfcc-app-form__summary {
+  display: grid;
+  gap: 0.55rem;
+  margin-bottom: 1rem;
+  padding: 0.95rem 1rem;
+  border: 1px solid var(--snfcc-border);
+  background: rgba(27, 19, 19, 0.45);
+  font-size: 0.92rem;
+}
+
+.snfcc-app-form__summary p {
+  margin: 0;
+  color: var(--snfcc-ink-muted);
+}
+
+.snfcc-app-form__check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  margin: 0 0 0.35rem;
+  font-size: 0.9rem;
+  color: var(--snfcc-ink-muted);
+  cursor: pointer;
+}
+
+.snfcc-app-form__check input {
+  margin-top: 0.2rem;
+  accent-color: var(--snfcc-cream);
+}
+
+.snfcc-app-form__status {
+  margin: 0.85rem 0 0;
+  font-size: 0.9rem;
+  color: var(--snfcc-cream);
+}
+
+.snfcc-app-form__status.is-error {
+  color: #f0b4b0;
+}
+
+.snfcc-app-form__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1.25rem;
+}
+
+.snfcc-app-form__nav-btn {
+  min-width: 7.5rem;
+}
+
+.snfcc-app-form__nav-btn--ghost {
+  background: transparent;
+}
+
+body.snfcc-app-modal-open {
+  overflow: hidden;
+}
+
+@media (min-width: 640px) {
+  .snfcc-app-modal {
+    place-items: center;
+    padding: 1.5rem;
+  }
+
+  .snfcc-app-modal__panel {
+    margin-bottom: 0;
+  }
+
+  .snfcc-app-form__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snfcc-app-modal,
+  .snfcc-app-modal__panel {
+    transition: none;
+  }
+}

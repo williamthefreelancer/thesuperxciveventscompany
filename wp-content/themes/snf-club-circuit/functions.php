@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SNFCC_VERSION', '1.9.2' );
+define( 'SNFCC_VERSION', '1.10.0' );
 define( 'SNFCC_DIR', get_template_directory() );
 define( 'SNFCC_URI', get_template_directory_uri() );
 
@@ -38,6 +38,7 @@ function snfcc_load_woocommerce_stack() {
 	require_once SNFCC_DIR . '/inc/membership/account.php';
 	require_once SNFCC_DIR . '/inc/membership/cron.php';
 	require_once SNFCC_DIR . '/inc/membership/seed.php';
+	require_once SNFCC_DIR . '/inc/membership/application-modal.php';
 	require_once SNFCC_DIR . '/inc/portal/data.php';
 	require_once SNFCC_DIR . '/inc/network/sso.php';
 }

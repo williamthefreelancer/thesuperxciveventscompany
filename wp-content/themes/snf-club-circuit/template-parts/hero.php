@@ -30,11 +30,12 @@ $args = wp_parse_args(
 		'eyebrow'              => '',
 		'image'                => snfcc_asset_uri( 'assets/images/events/home-hero.webp' ),
 		'image_alt'            => '',
-		'cta_label'            => '',
-		'cta_url'              => '',
-		'cta_secondary_label'  => '',
-		'cta_secondary_url'    => '',
-		'compact'              => false,
+		'cta_label'             => '',
+		'cta_url'               => '',
+		'cta_open_application'  => false,
+		'cta_secondary_label'   => '',
+		'cta_secondary_url'     => '',
+		'compact'               => false,
 	)
 );
 
@@ -70,7 +71,11 @@ $has_secondary = ! empty( $args['cta_secondary_label'] ) && ! empty( $args['cta_
 		<?php if ( $has_primary || $has_secondary ) : ?>
 			<div class="snfcc-hero__ctas">
 				<?php if ( $has_primary ) : ?>
-					<a class="snfcc-btn snfcc-btn--solid" href="<?php echo esc_url( $args['cta_url'] ); ?>">
+					<a
+						class="snfcc-btn snfcc-btn--solid"
+						href="<?php echo esc_url( $args['cta_url'] ); ?>"
+						<?php echo ! empty( $args['cta_open_application'] ) ? 'data-snfcc-application-open' : ''; ?>
+					>
 						<?php echo esc_html( $args['cta_label'] ); ?>
 					</a>
 				<?php endif; ?>

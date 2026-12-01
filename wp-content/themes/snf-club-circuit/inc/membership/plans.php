@@ -153,12 +153,17 @@ function snfcc_plan_annual_amount( $plan_id = '' ) {
 }
 
 /**
- * Cart URL for starting an application.
+ * Legacy cart URL helper — application CTAs now open the modal (#apply).
+ * Kept for deep-links / fallbacks; prefers checkout when WooCommerce is ready.
  *
  * @param string $plan_id Optional plan id.
  * @return string
  */
 function snfcc_membership_cart_url( $plan_id = '' ) {
+	if ( function_exists( 'snfcc_membership_checkout_url' ) ) {
+		return snfcc_membership_checkout_url( $plan_id );
+	}
+
 	if ( ! function_exists( 'wc_get_cart_url' ) ) {
 		$url = home_url( '/cart/' );
 	} else {
