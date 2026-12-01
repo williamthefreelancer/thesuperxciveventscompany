@@ -32,7 +32,7 @@ $notice       = isset( $_GET['snfcc_club'] ) ? sanitize_key( wp_unslash( $_GET['
 		</p>
 	<?php endif; ?>
 
-	<div class="snfcc-directory__tools">
+	<div class="snfcc-directory__tools snfcc-find-clubs__search--mobile">
 		<label class="snfcc-directory__search">
 			<span class="screen-reader-text"><?php esc_html_e( 'Search clubs', 'snf-club-circuit' ); ?></span>
 			<input

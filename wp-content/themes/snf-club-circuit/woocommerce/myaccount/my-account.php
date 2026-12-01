@@ -19,6 +19,19 @@ $page_title = function_exists( 'snfcc_get_account_page_title' ) ? snfcc_get_acco
 	<div class="snfcc-portal">
 		<aside class="snfcc-portal__nav" aria-label="<?php esc_attr_e( 'Account', 'snf-club-circuit' ); ?>">
 			<p class="snfcc-wc-eyebrow snfcc-portal__brand-label"><?php esc_html_e( 'Member portal', 'snf-club-circuit' ); ?></p>
+			<?php if ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'find-clubs' ) ) : ?>
+				<div class="snfcc-portal__nav-search">
+					<label class="snfcc-directory__search">
+						<span class="screen-reader-text"><?php esc_html_e( 'Search clubs', 'snf-club-circuit' ); ?></span>
+						<input
+							type="search"
+							placeholder="<?php esc_attr_e( 'Search clubs…', 'snf-club-circuit' ); ?>"
+							data-clubs-search
+							autocomplete="off"
+						>
+					</label>
+				</div>
+			<?php endif; ?>
 			<?php do_action( 'woocommerce_account_navigation' ); ?>
 		</aside>
 
