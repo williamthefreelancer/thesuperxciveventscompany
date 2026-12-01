@@ -1,6 +1,6 @@
 <?php
 /**
- * Sister-product switcher (Club Circuit / Social / Courier / SN4).
+ * Sister-product switcher (Club Circuit / Social / SN4).
  *
  * @package SNF_Club_Circuit
  */
@@ -37,42 +37,12 @@ function snfcc_product_switcher_items() {
 			'external' => true,
 		),
 		array(
-			'id'       => 'courier',
-			'label'    => __( 'XCIV Courier', 'snf-club-circuit' ),
-			'short'    => __( 'Courier', 'snf-club-circuit' ),
-			'glyph'    => 'C',
-			'blurb'    => __( 'On-demand delivery & pickup', 'snf-club-circuit' ),
-			'url'      => 'https://xcivcourier.com/',
-			'current'  => false,
-			'external' => true,
-		),
-		array(
 			'id'       => 'superninetyfour',
 			'label'    => __( 'Super Ninety Four', 'snf-club-circuit' ),
 			'short'    => __( 'SN4', 'snf-club-circuit' ),
 			'glyph'    => '94',
 			'blurb'    => __( 'Culture, drops & merch', 'snf-club-circuit' ),
 			'url'      => 'https://www.superninetyfour.com/',
-			'current'  => false,
-			'external' => true,
-		),
-		array(
-			'id'       => 'litterpickup',
-			'label'    => __( 'Litter Pickup Service', 'snf-club-circuit' ),
-			'short'    => __( 'Litter', 'snf-club-circuit' ),
-			'glyph'    => 'L',
-			'blurb'    => __( 'Exterior litter pickup routes', 'snf-club-circuit' ),
-			'url'      => 'https://www.litterpickupserviceatsuperninetyfour.com/',
-			'current'  => false,
-			'external' => true,
-		),
-		array(
-			'id'       => 'holdings',
-			'label'    => __( 'SUPR XCIV Holdings', 'snf-club-circuit' ),
-			'short'    => __( 'Holdings', 'snf-club-circuit' ),
-			'glyph'    => 'H',
-			'blurb'    => __( 'Parent company & platforms', 'snf-club-circuit' ),
-			'url'      => 'https://www.suprxcivplatformholdings.com/',
 			'current'  => false,
 			'external' => true,
 		),
