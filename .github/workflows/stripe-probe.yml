@@ -29,10 +29,36 @@ jobs:
             echo "  IdentityFile ~/.ssh/deploy_key" >> ~/.ssh/config
             echo "  IdentitiesOnly yes" >> ~/.ssh/config
             printf '%s\n' '#!/bin/bash' 'exec ssh -T -F ~/.ssh/config "$@"' > ~/dh-ssh
+            printf '%s\n' '#!/bin/bash' 'exec scp -F ~/.ssh/config "$@"' > ~/dh-scp
           else
             echo "  PreferredAuthentications password" >> ~/.ssh/config
             echo "  PubkeyAuthentication no" >> ~/.ssh/config
             printf '%s\n' '#!/bin/bash' 'exec sshpass -e ssh -T -F ~/.ssh/config "$@"' > ~/dh-ssh
+            printf '%s\n' '#!/bin/bash' 'exec sshpass -e scp -o StrictHostKeyChecking=accept-new -F ~/.ssh/config "$@"' > ~/dh-scp
           fi
-          chmod +x ~/dh-ssh
-          ~/dh-ssh dreamhost "cd '$DH_WEB_ROOT' && wp plugin status woocommerce-gateway-stripe && wp eval '\=WC()->payment_gateways()->payment_gateways()[\"stripe\"]; echo \"enabled=\".\->enabled.PHP_EOL; echo \"testmode=\".\->get_option(\"testmode\").PHP_EOL; echo \"has_pk=\".(\->get_option(\"publishable_key\")||\->get_option(\"test_publishable_key\")?\"yes\":\"no\").PHP_EOL;'"
+          chmod +x ~/dh-ssh ~/dh-scp
+
+          # Upload a small probe script to avoid shell/$ quoting issues.
+          cat > /tmp/stripe-probe.php <<'PHP'
+          <?php
+          $gateways = WC()->payment_gateways()->payment_gateways();
+          if ( empty( $gateways['stripe'] ) ) {
+          	echo "stripe_gateway=missing\n";
+          	return;
+          }
+          $g = $gateways['stripe'];
+          echo 'enabled=' . $g->enabled . "\n";
+          echo 'testmode=' . $g->get_option( 'testmode' ) . "\n";
+          $pk = $g->get_option( 'publishable_key' );
+          $tpk = $g->get_option( 'test_publishable_key' );
+          echo 'has_live_pk=' . ( $pk ? 'yes' : 'no' ) . "\n";
+          echo 'has_test_pk=' . ( $tpk ? 'yes' : 'no' ) . "\n";
+          PHP
+
+          ~/dh-scp /tmp/stripe-probe.php "dreamhost:/tmp/stripe-probe.php"
+          ~/dh-ssh dreamhost "set -e
+            cd '${DH_WEB_ROOT}'
+            wp plugin status woocommerce-gateway-stripe
+            wp eval-file /tmp/stripe-probe.php
+            rm -f /tmp/stripe-probe.php
+          "
