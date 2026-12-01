@@ -180,10 +180,10 @@ jobs:
             echo SSO_SECRET_OK
           "
 
-      - name: Activate theme (best-effort WP-CLI)
+      - name: Activate theme + install Stripe gateway (best-effort WP-CLI)
         if: ${{ (github.event.inputs.dry_run || 'false') != 'true' }}
         continue-on-error: true
-        timeout-minutes: 2
+        timeout-minutes: 5
         env:
           SSHPASS: ${{ secrets.DH_SSH_PASSWORD }}
           DH_WEB_ROOT: ${{ secrets.DH_WEB_ROOT }}
@@ -193,6 +193,14 @@ jobs:
             cd '${DH_WEB_ROOT}' || exit 0
             command -v wp >/dev/null 2>&1 || { echo 'wp-cli not found'; exit 0; }
             wp theme activate snf-club-circuit --quiet
+            wp plugin is-installed woocommerce-gateway-stripe
+            if [ \$? -ne 0 ]; then
+              wp plugin install woocommerce-gateway-stripe --activate --quiet
+              echo 'wp-cli: stripe gateway installed'
+            else
+              wp plugin activate woocommerce-gateway-stripe --quiet
+              echo 'wp-cli: stripe gateway activated'
+            fi
             wp rewrite flush --quiet
             echo 'wp-cli: theme activated'
             exit 0
