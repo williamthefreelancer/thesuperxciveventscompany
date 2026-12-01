@@ -893,6 +893,31 @@ body.woocommerce-account:not(.snfcc-is-portal) .snfcc-woocommerce {
   display: flex;
   gap: 0.65rem;
   flex-wrap: wrap;
+  align-items: center;
+}
+
+.snfcc-find-clubs .snfcc-directory__tools {
+  margin-top: 0.35rem;
+}
+
+.snfcc-find-clubs__select {
+  margin: 0;
+  display: inline-flex;
+}
+
+.snfcc-btn--quiet {
+  border-color: var(--snfcc-border);
+  color: var(--snfcc-ink-muted);
+}
+
+.snfcc-btn--quiet:hover,
+.snfcc-btn--quiet:focus-visible {
+  border-color: var(--snfcc-ink);
+  color: var(--snfcc-grad-bottom);
+}
+
+.snfcc-wc-club-list__item.is-home {
+  border-color: color-mix(in srgb, var(--snfcc-cream) 35%, var(--snfcc-border));
 }
 
 .snfcc-wc-home-club {

@@ -65,4 +65,25 @@
       });
     }
   }
+
+  const clubsRoot = document.querySelector("[data-snfcc-find-clubs]");
+  if (clubsRoot) {
+    const input = clubsRoot.querySelector("[data-clubs-search]");
+    const items = clubsRoot.querySelectorAll("[data-clubs-item]");
+    const empty = clubsRoot.querySelector("[data-clubs-empty]");
+
+    if (input) {
+      input.addEventListener("input", () => {
+        const q = input.value.trim().toLowerCase();
+        let visible = 0;
+        items.forEach((item) => {
+          const hay = item.getAttribute("data-search") || "";
+          const show = !q || hay.includes(q);
+          item.hidden = !show;
+          if (show) visible += 1;
+        });
+        if (empty) empty.hidden = visible > 0;
+      });
+    }
+  }
 })();

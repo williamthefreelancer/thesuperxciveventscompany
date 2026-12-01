@@ -276,6 +276,39 @@ function snfcc_save_account_home_club( $user_id ) {
 add_action( 'woocommerce_save_account_details', 'snfcc_save_account_home_club' );
 
 /**
+ * Associate a selected club with the logged-in account from Find Clubs.
+ */
+function snfcc_handle_select_home_club() {
+	if ( ! is_user_logged_in() ) {
+		return;
+	}
+
+	if ( empty( $_POST['snfcc_action'] ) || 'select_home_club' !== sanitize_key( wp_unslash( $_POST['snfcc_action'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		return;
+	}
+
+	if ( empty( $_POST['snfcc_select_home_club_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['snfcc_select_home_club_nonce'] ) ), 'snfcc_select_home_club' ) ) {
+		return;
+	}
+
+	$user_id = get_current_user_id();
+	$slug    = isset( $_POST['snfcc_home_club'] ) ? sanitize_title( wp_unslash( $_POST['snfcc_home_club'] ) ) : '';
+	$status  = ( $slug && snfcc_get_club( $slug ) ) ? 'saved' : 'invalid';
+
+	if ( 'saved' === $status ) {
+		update_user_meta( $user_id, SNFCC_HOME_CLUB, $slug );
+	}
+
+	$redirect = function_exists( 'wc_get_account_endpoint_url' )
+		? wc_get_account_endpoint_url( 'find-clubs' )
+		: home_url( '/my-account/find-clubs/' );
+
+	wp_safe_redirect( add_query_arg( 'snfcc_club', $status, $redirect ) );
+	exit;
+}
+add_action( 'template_redirect', 'snfcc_handle_select_home_club' );
+
+/**
  * Home club field on My Profile.
  */
 function snfcc_account_home_club_field() {
