@@ -116,8 +116,9 @@ function snfcc_find_member_by_credentials( $club_slug, $number, $first, $last ) 
 			continue;
 		}
 
+		// Require an explicit home club match — never accept empty home club on club login.
 		$home = snfcc_get_user_home_club_slug( $user->ID );
-		if ( $home && $home !== $club_slug ) {
+		if ( ! $home || $home !== $club_slug ) {
 			continue;
 		}
 

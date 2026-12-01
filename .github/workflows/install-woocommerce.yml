@@ -139,7 +139,20 @@ jobs:
         run: |
           set -euo pipefail
           URL="${DH_SITE_URL:-https://www.thesuperninetyfoureventscompany.com}"
-          for path in / /checkout/ /my-account/; do
+          URL="${URL%/}"
+          fail=0
+          for path in "/" "/checkout/" "/member-login/" "/my-account/"; do
             code=$(curl -sS -o /dev/null -w "%{http_code}" -L --max-time 30 "${URL}${path}" || true)
             echo "${URL}${path} -> HTTP ${code}"
+            case "$code" in
+              200|301|302) ;;
+              *)
+                echo "::error::Unexpected status ${code} from ${URL}${path}"
+                fail=1
+                ;;
+            esac
           done
+          if [ "$fail" -ne 0 ]; then
+            exit 1
+          fi
+          echo "Smoke test passed."

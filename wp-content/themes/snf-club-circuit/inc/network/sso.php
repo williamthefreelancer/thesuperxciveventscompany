@@ -3,7 +3,7 @@
  * XCIV network SSO bridge — club portal ↔ XCIV Social ↔ XCIV Courier.
  *
  * Partner sites redeem signed handoff tokens issued from this portal.
- * Shared secret: prefer SNFCC_XCIV_SSO_SECRET in wp-config, else AUTH_KEY.
+ * Shared secret: SNFCC_XCIV_SSO_SECRET (wp-config / env / deploy mu-plugin). No AUTH_KEY fallback.
  *
  * @package SNF_Club_Circuit
  */
@@ -72,7 +72,7 @@ function snfcc_get_xciv_social_waitlist_url( $event_slug = 'township-backways-ro
 }
 
 /**
- * SSO signing secret.
+ * SSO signing secret (shared across XCIV network sites). Empty when unset — fail closed.
  *
  * @return string
  */
@@ -84,10 +84,50 @@ function snfcc_xciv_sso_secret() {
 	if ( is_string( $env ) && $env !== '' ) {
 		return $env;
 	}
-	if ( defined( 'AUTH_KEY' ) && AUTH_KEY ) {
-		return (string) AUTH_KEY;
+	return '';
+}
+
+/**
+ * Whether the shared XCIV SSO secret is configured.
+ *
+ * @return bool
+ */
+function snfcc_xciv_sso_is_configured() {
+	return snfcc_xciv_sso_secret() !== '';
+}
+
+/**
+ * Admin notice when network SSO secret is missing (production fail-closed).
+ */
+function snfcc_xciv_sso_admin_notice() {
+	if ( ! current_user_can( 'manage_options' ) || snfcc_xciv_sso_is_configured() ) {
+		return;
 	}
-	return wp_salt( 'auth' );
+	if ( ! is_admin() ) {
+		return;
+	}
+	echo '<div class="notice notice-warning"><p>';
+	echo esc_html__(
+		'Club Circuit: SNFCC_XCIV_SSO_SECRET is not set. Network SSO and the XCIV qualification webhook are disabled until you define the shared secret (wp-config, env, or deploy mu-plugin).',
+		'snf-club-circuit'
+	);
+	echo '</p></div>';
+}
+add_action( 'admin_notices', 'snfcc_xciv_sso_admin_notice' );
+
+/**
+ * Allowed inbound SSO issuers (partner sites + self).
+ *
+ * @return string[]
+ */
+function snfcc_xciv_sso_allowed_issuers() {
+	$issuers = array( 'snf-club-circuit', 'clubcircuit', 'xcivsocial', 'xcivcourier' );
+	/**
+	 * Filter allowed SSO token issuers.
+	 *
+	 * @param string[] $issuers Issuer IDs.
+	 */
+	return apply_filters( 'snfcc_xciv_sso_allowed_issuers', $issuers );
 }
 
 /**
@@ -155,6 +195,10 @@ function snfcc_set_xciv_linked_account( $user_id, $site_id, $linked, $remote_use
  * @return string|WP_Error
  */
 function snfcc_xciv_create_sso_token( $user_id, $site_id ) {
+	if ( ! snfcc_xciv_sso_is_configured() ) {
+		return new WP_Error( 'snfcc_sso_unconfigured', __( 'Network SSO is not configured on this site.', 'snf-club-circuit' ) );
+	}
+
 	$user = get_userdata( absint( $user_id ) );
 	$sites = snfcc_get_xciv_network_sites();
 	if ( ! $user || ! isset( $sites[ $site_id ] ) ) {
@@ -314,6 +358,10 @@ add_action( 'init', 'snfcc_maybe_flush_sso_rewrites', 99 );
  * @return array<string, mixed>|WP_Error
  */
 function snfcc_xciv_verify_sso_token( $token ) {
+	if ( ! snfcc_xciv_sso_is_configured() ) {
+		return new WP_Error( 'snfcc_sso_unconfigured', __( 'Network SSO is not configured on this site.', 'snf-club-circuit' ) );
+	}
+
 	$token = (string) $token;
 	$parts = explode( '.', $token, 2 );
 	if ( 2 !== count( $parts ) ) {
@@ -339,6 +387,11 @@ function snfcc_xciv_verify_sso_token( $token ) {
 	$exp = absint( $payload['exp'] ?? 0 );
 	if ( ! $exp || $exp < time() ) {
 		return new WP_Error( 'snfcc_sso_expired', __( 'SSO token expired.', 'snf-club-circuit' ) );
+	}
+
+	$iss = sanitize_key( (string) ( $payload['iss'] ?? '' ) );
+	if ( '' === $iss || ! in_array( $iss, snfcc_xciv_sso_allowed_issuers(), true ) ) {
+		return new WP_Error( 'snfcc_sso_iss', __( 'SSO token issuer is not allowed.', 'snf-club-circuit' ) );
 	}
 
 	$aud = (string) ( $payload['aud'] ?? '' );

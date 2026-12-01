@@ -21,6 +21,7 @@ $messages = array(
 	'empty'      => __( 'Enter your username and password.', 'snf-club-circuit' ),
 	'inactive'   => __( 'This membership is not active. Get qualified on XCIV Social or contact the desk at 980-461-9980.', 'snf-club-circuit' ),
 	'sso_failed' => __( 'Network sign-in failed or expired. Try again from XCIV Social, or use club credentials.', 'snf-club-circuit' ),
+	'locked'     => __( 'Too many failed sign-in attempts. Wait about 15 minutes, then try again.', 'snf-club-circuit' ),
 );
 
 $qualify_url = snfcc_get_page_url( 'get-qualified' );

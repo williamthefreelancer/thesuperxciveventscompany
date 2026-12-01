@@ -299,7 +299,11 @@ add_action( 'rest_api_init', 'snfcc_register_qualification_rest_routes' );
  * @return bool|WP_Error
  */
 function snfcc_rest_qualification_permission( WP_REST_Request $request ) {
-	$secret = function_exists( 'snfcc_xciv_sso_secret' ) ? snfcc_xciv_sso_secret() : wp_salt( 'auth' );
+	if ( ! function_exists( 'snfcc_xciv_sso_is_configured' ) || ! snfcc_xciv_sso_is_configured() ) {
+		return new WP_Error( 'snfcc_sso_unconfigured', __( 'Qualification webhook is not configured.', 'snf-club-circuit' ), array( 'status' => 503 ) );
+	}
+
+	$secret = snfcc_xciv_sso_secret();
 	$sig    = (string) $request->get_header( 'x-snfcc-signature' );
 	if ( '' === $sig ) {
 		$sig = (string) $request->get_param( 'signature' );
@@ -343,7 +347,7 @@ function snfcc_rest_qualification_attend( WP_REST_Request $request ) {
 		array(
 			'ok'          => true,
 			'status'      => $result['status'],
-			'invite_url'  => snfcc_get_inquire_invite_url( $result['invite_token'] ),
+			'invite_sent' => ! empty( $result['invite_token'] ),
 			'email'       => $result['email'],
 		)
 	);

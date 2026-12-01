@@ -8,6 +8,7 @@
 #   DH_SSH_USER, DH_SSH_HOST, DH_WEB_ROOT
 #   DH_SSH_PASSWORD and/or DH_SSH_KEY
 # Optional: DH_SSH_PORT, DH_SITE_URL
+# For XCIV SSO / qualification webhook: SNFCC_XCIV_SSO_SECRET (same value on all XCIV sites)
 
 name: Deploy to DreamHost
 
@@ -180,21 +181,19 @@ jobs:
             echo SSO_SECRET_OK
           "
 
-      - name: Activate theme + install Stripe gateway (best-effort WP-CLI)
+      - name: Activate theme + install Stripe gateway (WP-CLI)
         if: ${{ (github.event.inputs.dry_run || 'false') != 'true' }}
-        continue-on-error: true
         timeout-minutes: 5
         env:
           SSHPASS: ${{ secrets.DH_SSH_PASSWORD }}
           DH_WEB_ROOT: ${{ secrets.DH_WEB_ROOT }}
         run: |
-          set +e
-          ~/dh-ssh dreamhost "set +e
-            cd '${DH_WEB_ROOT}' || exit 0
-            command -v wp >/dev/null 2>&1 || { echo 'wp-cli not found'; exit 0; }
+          set -euo pipefail
+          ~/dh-ssh dreamhost "set -euo pipefail
+            cd '${DH_WEB_ROOT}'
+            command -v wp >/dev/null 2>&1 || { echo 'wp-cli not found'; exit 1; }
             wp theme activate snf-club-circuit --quiet
-            wp plugin is-installed woocommerce-gateway-stripe
-            if [ \$? -ne 0 ]; then
+            if ! wp plugin is-installed woocommerce-gateway-stripe; then
               wp plugin install woocommerce-gateway-stripe --activate --quiet
               echo 'wp-cli: stripe gateway installed'
             else
@@ -203,10 +202,7 @@ jobs:
             fi
             wp rewrite flush --quiet
             echo 'wp-cli: theme activated'
-            exit 0
           "
-          echo "Activate step finished (rc=$?)."
-          exit 0
 
       - name: Smoke test
         if: ${{ (github.event.inputs.dry_run || 'false') != 'true' }}
@@ -215,10 +211,21 @@ jobs:
         run: |
           set -euo pipefail
           URL="${DH_SITE_URL:-https://www.thesuperninetyfoureventscompany.com}"
-          echo "Checking ${URL}/ ..."
-          code=$(curl -sS -o /dev/null -w "%{http_code}" -L --max-time 30 "$URL/" || true)
-          echo "HTTP ${code}"
-          case "$code" in
-            200|301|302) echo "Smoke test passed." ;;
-            *) echo "::warning::Unexpected status ${code} from ${URL}/" ;;
-          esac
+          URL="${URL%/}"
+          fail=0
+          for path in "/" "/checkout/" "/member-login/" "/cart/"; do
+            echo "Checking ${URL}${path} ..."
+            code=$(curl -sS -o /dev/null -w "%{http_code}" -L --max-time 30 "${URL}${path}" || true)
+            echo "HTTP ${code}"
+            case "$code" in
+              200|301|302) ;;
+              *)
+                echo "::error::Unexpected status ${code} from ${URL}${path}"
+                fail=1
+                ;;
+            esac
+          done
+          if [ "$fail" -ne 0 ]; then
+            exit 1
+          fi
+          echo "Smoke test passed."

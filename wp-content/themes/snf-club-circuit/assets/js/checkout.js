@@ -168,8 +168,12 @@
         step === 1 ? "Continue to billing" : "Continue to payment";
     }
 
+    // Move #payment only when the pay step is visible so Stripe/Woo gateways init correctly.
     if (step === totalSteps) {
       movePaymentIntoPayStep();
+      if (typeof jQuery !== "undefined") {
+        jQuery(document.body).trigger("update_checkout");
+      }
     }
 
     if (!prefersReducedMotion()) {
@@ -203,11 +207,14 @@
   };
 
   organizeFields();
-  movePaymentIntoPayStep();
+  // Keep #payment in the order review until step 3 — mounting it in a hidden
+  // panel breaks Stripe Elements / payment method UIs.
   updateChrome();
 
   document.body.addEventListener("updated_checkout", () => {
-    movePaymentIntoPayStep();
+    if (step === totalSteps) {
+      movePaymentIntoPayStep();
+    }
   });
 
   if (nextBtn) {

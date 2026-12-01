@@ -36,6 +36,75 @@ function snfcc_redirect_member_login( $status ) {
 }
 
 /**
+ * Client IP for login rate limiting.
+ *
+ * @return string
+ */
+function snfcc_login_client_ip() {
+	$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? (string) wp_unslash( $_SERVER['REMOTE_ADDR'] ) : '';
+	$ip = sanitize_text_field( $ip );
+	return $ip ? $ip : 'unknown';
+}
+
+/**
+ * Transient key for login attempt tracking.
+ *
+ * @param string $bucket Login bucket (member|club).
+ * @return string
+ */
+function snfcc_login_rate_key( $bucket ) {
+	return 'snfcc_login_' . sanitize_key( $bucket ) . '_' . md5( snfcc_login_client_ip() );
+}
+
+/**
+ * Whether login attempts for a bucket are currently locked out.
+ *
+ * @param string $bucket Login bucket.
+ * @return bool
+ */
+function snfcc_login_is_locked( $bucket ) {
+	$data = get_transient( snfcc_login_rate_key( $bucket ) );
+	if ( ! is_array( $data ) ) {
+		return false;
+	}
+	return ! empty( $data['locked_until'] ) && (int) $data['locked_until'] > time();
+}
+
+/**
+ * Record a failed login attempt; lock after threshold.
+ *
+ * @param string $bucket Login bucket.
+ */
+function snfcc_login_record_failure( $bucket ) {
+	$key   = snfcc_login_rate_key( $bucket );
+	$data  = get_transient( $key );
+	$count = ( is_array( $data ) && isset( $data['count'] ) ) ? (int) $data['count'] : 0;
+	$count++;
+
+	$window = 15 * MINUTE_IN_SECONDS;
+	$payload = array(
+		'count'        => $count,
+		'locked_until' => 0,
+	);
+
+	if ( $count >= 5 ) {
+		$payload['locked_until'] = time() + $window;
+		$payload['count']        = 0;
+	}
+
+	set_transient( $key, $payload, $window );
+}
+
+/**
+ * Clear login attempt tracking after success.
+ *
+ * @param string $bucket Login bucket.
+ */
+function snfcc_login_clear_failures( $bucket ) {
+	delete_transient( snfcc_login_rate_key( $bucket ) );
+}
+
+/**
  * Keep remembered sessions for 30 days.
  *
  * @param int  $length   Expiration length.
@@ -63,6 +132,10 @@ function snfcc_handle_member_login() {
 		snfcc_redirect_member_login( 'failed' );
 	}
 
+	if ( snfcc_login_is_locked( 'member' ) ) {
+		snfcc_redirect_member_login( 'locked' );
+	}
+
 	$username = isset( $_POST['username'] ) ? sanitize_text_field( wp_unslash( $_POST['username'] ) ) : '';
 	$password = isset( $_POST['password'] ) ? (string) wp_unslash( $_POST['password'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 	$remember = ! empty( $_POST['rememberme'] );
@@ -81,7 +154,8 @@ function snfcc_handle_member_login() {
 	);
 
 	if ( is_wp_error( $user ) ) {
-		snfcc_redirect_member_login( 'failed' );
+		snfcc_login_record_failure( 'member' );
+		snfcc_redirect_member_login( snfcc_login_is_locked( 'member' ) ? 'locked' : 'failed' );
 	}
 
 	if ( function_exists( 'snfcc_user_has_active_membership' ) && ! snfcc_user_has_active_membership( $user->ID ) ) {
@@ -93,6 +167,7 @@ function snfcc_handle_member_login() {
 		}
 	}
 
+	snfcc_login_clear_failures( 'member' );
 	wp_safe_redirect( snfcc_get_login_redirect_url() );
 	exit;
 }
@@ -111,6 +186,10 @@ function snfcc_handle_club_login() {
 		snfcc_redirect_member_login( 'invalid' );
 	}
 
+	if ( snfcc_login_is_locked( 'club' ) ) {
+		snfcc_redirect_member_login( 'locked' );
+	}
+
 	$club   = isset( $_POST['snfcc_club'] ) ? sanitize_title( wp_unslash( $_POST['snfcc_club'] ) ) : '';
 	$number = isset( $_POST['snfcc_membership_number'] ) ? strtoupper( preg_replace( '/[^A-Za-z0-9]/', '', (string) wp_unslash( $_POST['snfcc_membership_number'] ) ) ) : '';
 	$first  = isset( $_POST['snfcc_first_name'] ) ? sanitize_text_field( wp_unslash( $_POST['snfcc_first_name'] ) ) : '';
@@ -122,7 +201,8 @@ function snfcc_handle_club_login() {
 
 	$user = snfcc_find_member_by_credentials( $club, $number, $first, $last );
 	if ( ! $user instanceof WP_User ) {
-		snfcc_redirect_member_login( 'invalid' );
+		snfcc_login_record_failure( 'club' );
+		snfcc_redirect_member_login( snfcc_login_is_locked( 'club' ) ? 'locked' : 'invalid' );
 	}
 
 	if ( function_exists( 'snfcc_user_has_active_membership' ) && ! snfcc_user_has_active_membership( $user->ID ) ) {
@@ -132,6 +212,7 @@ function snfcc_handle_club_login() {
 		}
 	}
 
+	snfcc_login_clear_failures( 'club' );
 	wp_set_current_user( $user->ID );
 	wp_set_auth_cookie( $user->ID, true, is_ssl() );
 	do_action( 'wp_login', $user->user_login, $user );

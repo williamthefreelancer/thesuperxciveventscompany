@@ -111,11 +111,12 @@ function snfcc_seed_membership_product() {
 	$product = new WC_Product_Simple();
 	$product->set_name( __( 'Reciprocal Membership', 'snf-club-circuit' ) );
 	$product->set_slug( 'reciprocal-membership' );
-	$product->set_status( 'publish' );
-	$product->set_catalog_visibility( 'visible' );
-	$product->set_description( __( 'Placeholder annual reciprocal membership. Pricing and features will be finalized later.', 'snf-club-circuit' ) );
+	// Draft + hidden until pricing is set in admin — never auto-sell at a placeholder price.
+	$product->set_status( 'draft' );
+	$product->set_catalog_visibility( 'hidden' );
+	$product->set_description( __( 'Placeholder annual reciprocal membership. Set price and publish when ready for sale.', 'snf-club-circuit' ) );
 	$product->set_short_description( __( 'One year of reciprocal club circuit access.', 'snf-club-circuit' ) );
-	$product->set_regular_price( '1' );
+	$product->set_regular_price( '' );
 	$product->set_virtual( true );
 	$product->set_sold_individually( true );
 	$product_id = $product->save();
