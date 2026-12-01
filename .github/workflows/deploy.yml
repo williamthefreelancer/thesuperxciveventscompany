@@ -200,6 +200,7 @@ jobs:
               wp plugin activate woocommerce-gateway-stripe --quiet
               echo 'wp-cli: stripe gateway activated'
             fi
+            wp option update woocommerce_coming_soon no --quiet
             wp rewrite flush --quiet
             echo 'wp-cli: theme activated'
           "
