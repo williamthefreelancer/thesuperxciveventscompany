@@ -21,16 +21,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 <header class="snfcc-header" data-snfcc-header>
 	<div class="snfcc-header__inner">
-		<a class="snfcc-brand" href="<?php echo esc_url( home_url( '/' ) ); ?>">
-			<img
-				class="snfcc-brand__logo"
-				src="<?php echo esc_url( snfcc_asset_uri( 'assets/icons/logo-white.svg' ) ); ?>"
-				alt="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>"
-				width="209"
-				height="20"
-				decoding="async"
-			>
-		</a>
+		<div class="snfcc-header__brand-row">
+			<?php if ( function_exists( 'snfcc_render_product_switcher' ) ) : ?>
+				<?php snfcc_render_product_switcher(); ?>
+			<?php endif; ?>
+			<a class="snfcc-brand" href="<?php echo esc_url( home_url( '/' ) ); ?>">
+				<img
+					class="snfcc-brand__logo"
+					src="<?php echo esc_url( snfcc_asset_uri( 'assets/icons/logo-white.svg' ) ); ?>"
+					alt="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>"
+					width="209"
+					height="20"
+					decoding="async"
+				>
+			</a>
+		</div>
 
 		<nav class="snfcc-nav" aria-label="<?php esc_attr_e( 'Primary', 'snf-club-circuit' ); ?>">
 			<?php

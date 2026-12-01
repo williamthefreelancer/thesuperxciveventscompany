@@ -316,6 +316,35 @@ function snfcc_handle_select_home_club() {
 add_action( 'template_redirect', 'snfcc_handle_select_home_club' );
 
 /**
+ * Hard membership entitlement gate on the portal.
+ *
+ * Logged-in users without an active membership may only renew / manage billing.
+ */
+function snfcc_gate_inactive_membership_portal() {
+	if ( ! function_exists( 'is_account_page' ) || ! is_account_page() || ! is_user_logged_in() ) {
+		return;
+	}
+
+	if ( ! function_exists( 'snfcc_user_has_active_membership' ) || snfcc_user_has_active_membership( get_current_user_id() ) ) {
+		return;
+	}
+
+	$allowed = array( 'billing', 'membership', 'orders', 'payment-methods', 'edit-address', 'customer-logout', 'edit-account', 'account-settings' );
+	foreach ( $allowed as $endpoint ) {
+		if ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( $endpoint ) ) {
+			return;
+		}
+	}
+
+	// Dashboard / custom social endpoints → send inactive members to billing renew.
+	if ( function_exists( 'wc_get_account_endpoint_url' ) ) {
+		wp_safe_redirect( add_query_arg( 'snfcc_gate', 'inactive', wc_get_account_endpoint_url( 'billing' ) ) );
+		exit;
+	}
+}
+add_action( 'template_redirect', 'snfcc_gate_inactive_membership_portal', 20 );
+
+/**
  * Home club field on My Profile.
  */
 function snfcc_account_home_club_field() {

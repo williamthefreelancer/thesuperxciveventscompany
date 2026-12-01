@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SNFCC_VERSION', '1.4.6' );
+define( 'SNFCC_VERSION', '1.5.0' );
 define( 'SNFCC_DIR', get_template_directory() );
 define( 'SNFCC_URI', get_template_directory_uri() );
 
@@ -17,6 +17,9 @@ require_once SNFCC_DIR . '/inc/clubs.php';
 require_once SNFCC_DIR . '/inc/setup.php';
 require_once SNFCC_DIR . '/inc/seed.php';
 require_once SNFCC_DIR . '/inc/login.php';
+require_once SNFCC_DIR . '/inc/network/product-switcher.php';
+require_once SNFCC_DIR . '/inc/membership/qualification.php';
+require_once SNFCC_DIR . '/inc/membership/invites.php';
 
 /**
  * Load WooCommerce + membership foundation when WooCommerce is active.

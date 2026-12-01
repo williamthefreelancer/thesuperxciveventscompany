@@ -84,6 +84,15 @@ function snfcc_handle_member_login() {
 		snfcc_redirect_member_login( 'failed' );
 	}
 
+	if ( function_exists( 'snfcc_user_has_active_membership' ) && ! snfcc_user_has_active_membership( $user->ID ) ) {
+		$status_key = defined( 'SNFCC_MEMBERSHIP_STATUS' ) ? SNFCC_MEMBERSHIP_STATUS : '_snfcc_membership_status';
+		$status     = (string) get_user_meta( $user->ID, $status_key, true );
+		if ( in_array( $status, array( 'expired', 'none', '' ), true ) ) {
+			wp_logout();
+			snfcc_redirect_member_login( 'inactive' );
+		}
+	}
+
 	wp_safe_redirect( snfcc_get_login_redirect_url() );
 	exit;
 }

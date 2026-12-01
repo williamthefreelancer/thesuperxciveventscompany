@@ -16,11 +16,18 @@ function snfcc_seed_on_switch() {
 	$inquire_template = 'page-templates/template-inquire.php';
 	$login_template   = 'page-templates/template-member-login.php';
 
+	$qualify_template = 'page-templates/template-qualify.php';
+
 	$pages = array(
 		'home' => array(
 			'title'    => __( 'Home', 'snf-club-circuit' ),
 			'content'  => '',
 			'template' => '',
+		),
+		'get-qualified' => array(
+			'title'    => __( 'Get Qualified', 'snf-club-circuit' ),
+			'content'  => '',
+			'template' => $qualify_template,
 		),
 		'inquire' => array(
 			'title'    => __( 'Inquire', 'snf-club-circuit' ),
@@ -85,8 +92,9 @@ function snfcc_seed_menus( $ids ) {
 	$footer_id  = snfcc_ensure_menu( 'SNF Club Footer', 'footer' );
 
 	$nav_slugs = array(
-		'home'    => __( 'Home', 'snf-club-circuit' ),
-		'inquire' => __( 'Inquire', 'snf-club-circuit' ),
+		'home'          => __( 'Home', 'snf-club-circuit' ),
+		'get-qualified' => __( 'Get Qualified', 'snf-club-circuit' ),
+		'inquire'       => __( 'Inquire', 'snf-club-circuit' ),
 	);
 
 	if ( $primary_id ) {

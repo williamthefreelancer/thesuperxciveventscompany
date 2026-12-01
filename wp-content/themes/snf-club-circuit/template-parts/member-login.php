@@ -15,12 +15,15 @@ $posted  = isset( $_POST['snfcc_club'] ) ? sanitize_title( wp_unslash( $_POST['s
 $lost_url = wp_lostpassword_url( snfcc_get_page_url( 'member-login' ) );
 
 $messages = array(
-	'invalid'   => __( 'Those credentials did not match a membership on file. Check the club, number, and name as printed on your card.', 'snf-club-circuit' ),
-	'missing'   => __( 'Select your club and enter your membership number, first name, and last name.', 'snf-club-circuit' ),
-	'failed'    => __( 'Username or password is incorrect.', 'snf-club-circuit' ),
-	'empty'     => __( 'Enter your username and password.', 'snf-club-circuit' ),
-	'inactive'  => __( 'This membership is not active. Contact the desk at 980-461-9980.', 'snf-club-circuit' ),
+	'invalid'    => __( 'Those credentials did not match a membership on file. Check the club, number, and name as printed on your card.', 'snf-club-circuit' ),
+	'missing'    => __( 'Select your club and enter your membership number, first name, and last name.', 'snf-club-circuit' ),
+	'failed'     => __( 'Username or password is incorrect.', 'snf-club-circuit' ),
+	'empty'      => __( 'Enter your username and password.', 'snf-club-circuit' ),
+	'inactive'   => __( 'This membership is not active. Get qualified on XCIV Social or contact the desk at 980-461-9980.', 'snf-club-circuit' ),
+	'sso_failed' => __( 'Network sign-in failed or expired. Try again from XCIV Social, or use club credentials.', 'snf-club-circuit' ),
 );
+
+$qualify_url = snfcc_get_page_url( 'get-qualified' );
 ?>
 <div class="snfcc-login-desk" id="member-login">
 	<?php if ( $status && isset( $messages[ $status ] ) ) : ?>
@@ -155,4 +158,11 @@ $messages = array(
 			</form>
 		</section>
 	</div>
+
+	<p class="snfcc-login-desk__qualify">
+		<?php esc_html_e( 'No membership yet?', 'snf-club-circuit' ); ?>
+		<a href="<?php echo esc_url( $qualify_url ); ?>">
+			<?php esc_html_e( 'Get qualified via XCIV Social', 'snf-club-circuit' ); ?>
+		</a>
+	</p>
 </div>

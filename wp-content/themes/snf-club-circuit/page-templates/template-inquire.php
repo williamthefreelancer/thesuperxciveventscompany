@@ -29,7 +29,13 @@ get_header();
 				<p class="snfcc-section__eyebrow"><?php esc_html_e( 'Desk', 'snf-club-circuit' ); ?></p>
 				<h2 class="snfcc-section__title snfcc-display"><?php esc_html_e( 'Send an inquiry', 'snf-club-circuit' ); ?></h2>
 				<p class="snfcc-section__lede">
-					<?php esc_html_e( 'Tell us which club you are considering. Or call 980-461-9980.', 'snf-club-circuit' ); ?>
+					<?php
+					if ( function_exists( 'snfcc_can_access_inquire_form' ) && snfcc_can_access_inquire_form() ) {
+						esc_html_e( 'Tell us which club you are considering. Or call 980-461-9980.', 'snf-club-circuit' );
+					} else {
+						esc_html_e( 'Inquiry opens after you attend The Township Backways Route on XCIV Social and receive your invite link.', 'snf-club-circuit' );
+					}
+					?>
 				</p>
 			</div>
 			<?php get_template_part( 'template-parts/inquire-form' ); ?>

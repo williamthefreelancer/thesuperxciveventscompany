@@ -61,6 +61,7 @@ function snfcc_fallback_primary_menu_list() {
 function snfcc_fallback_primary_menu_items() {
 	$items = array(
 		array( 'url' => home_url( '/' ), 'label' => __( 'Home', 'snf-club-circuit' ) ),
+		array( 'url' => snfcc_get_page_url( 'get-qualified' ), 'label' => __( 'Get Qualified', 'snf-club-circuit' ) ),
 		array( 'url' => snfcc_get_page_url( 'inquire' ), 'label' => __( 'Inquire', 'snf-club-circuit' ) ),
 	);
 
@@ -86,11 +87,17 @@ function snfcc_handle_inquire() {
 		exit;
 	}
 
+	if ( function_exists( 'snfcc_can_access_inquire_form' ) && ! snfcc_can_access_inquire_form() ) {
+		wp_safe_redirect( add_query_arg( 'inquire', 'unauthorized', snfcc_get_page_url( 'inquire' ) ) );
+		exit;
+	}
+
 	$name    = isset( $_POST['snfcc_name'] ) ? sanitize_text_field( wp_unslash( $_POST['snfcc_name'] ) ) : '';
 	$email   = isset( $_POST['snfcc_email'] ) ? sanitize_email( wp_unslash( $_POST['snfcc_email'] ) ) : '';
 	$phone   = isset( $_POST['snfcc_phone'] ) ? sanitize_text_field( wp_unslash( $_POST['snfcc_phone'] ) ) : '';
 	$club    = isset( $_POST['snfcc_club'] ) ? sanitize_text_field( wp_unslash( $_POST['snfcc_club'] ) ) : '';
 	$message = isset( $_POST['snfcc_message'] ) ? sanitize_textarea_field( wp_unslash( $_POST['snfcc_message'] ) ) : '';
+	$invite  = isset( $_POST['snfcc_invite'] ) ? sanitize_text_field( wp_unslash( $_POST['snfcc_invite'] ) ) : '';
 
 	if ( ! $name || ! is_email( $email ) ) {
 		wp_safe_redirect( add_query_arg( 'inquire', 'missing', snfcc_get_page_url( 'inquire' ) ) );
@@ -104,11 +111,12 @@ function snfcc_handle_inquire() {
 		wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES )
 	);
 	$body = sprintf(
-		"Name: %s\nEmail: %s\nPhone: %s\nClub interest: %s\n\n%s\n",
+		"Name: %s\nEmail: %s\nPhone: %s\nClub interest: %s\nInvite: %s\n\n%s\n",
 		$name,
 		$email,
 		$phone,
 		$club,
+		$invite ? 'yes' : 'member/override',
 		$message
 	);
 	$headers = array(
@@ -118,7 +126,20 @@ function snfcc_handle_inquire() {
 
 	wp_mail( $to, $subject, $body, $headers );
 
-	wp_safe_redirect( add_query_arg( 'inquire', 'sent', snfcc_get_page_url( 'inquire' ) ) );
+	if ( function_exists( 'snfcc_get_qualification_by_email' ) && function_exists( 'snfcc_save_qualification_by_email' ) ) {
+		$record           = snfcc_get_qualification_by_email( $email );
+		$record['status'] = 'inquired';
+		$record['inquired_at'] = time();
+		$record['name']   = $name;
+		$record['phone']  = $phone;
+		snfcc_save_qualification_by_email( $email, $record );
+	}
+
+	$redirect = add_query_arg( 'inquire', 'sent', snfcc_get_page_url( 'inquire' ) );
+	if ( $invite ) {
+		$redirect = add_query_arg( 'invite', $invite, $redirect );
+	}
+	wp_safe_redirect( $redirect );
 	exit;
 }
 add_action( 'admin_post_nopriv_snfcc_inquire', 'snfcc_handle_inquire' );

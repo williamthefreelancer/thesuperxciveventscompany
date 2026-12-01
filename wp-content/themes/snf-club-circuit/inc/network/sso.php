@@ -273,3 +273,173 @@ function snfcc_account_xciv_sso_fields() {
 	</fieldset>
 	<?php
 }
+
+/**
+ * Register inbound SSO consume rewrite.
+ */
+function snfcc_register_sso_consume_rewrite() {
+	add_rewrite_rule( '^sso/consume/?$', 'index.php?snfcc_sso_consume=1', 'top' );
+}
+add_action( 'init', 'snfcc_register_sso_consume_rewrite', 5 );
+
+/**
+ * Query var for SSO consume.
+ *
+ * @param array $vars Vars.
+ * @return array
+ */
+function snfcc_sso_consume_query_vars( $vars ) {
+	$vars[] = 'snfcc_sso_consume';
+	return $vars;
+}
+add_filter( 'query_vars', 'snfcc_sso_consume_query_vars' );
+
+/**
+ * Flush rewrite once after SSO consume route is introduced.
+ */
+function snfcc_maybe_flush_sso_rewrites() {
+	if ( get_option( 'snfcc_sso_consume_rewrites' ) === '1.0' ) {
+		return;
+	}
+	snfcc_register_sso_consume_rewrite();
+	flush_rewrite_rules( false );
+	update_option( 'snfcc_sso_consume_rewrites', '1.0', false );
+}
+add_action( 'init', 'snfcc_maybe_flush_sso_rewrites', 99 );
+
+/**
+ * Decode and verify an inbound SSO token.
+ *
+ * @param string $token Token.
+ * @return array<string, mixed>|WP_Error
+ */
+function snfcc_xciv_verify_sso_token( $token ) {
+	$token = (string) $token;
+	$parts = explode( '.', $token, 2 );
+	if ( 2 !== count( $parts ) ) {
+		return new WP_Error( 'snfcc_sso_malformed', __( 'Malformed SSO token.', 'snf-club-circuit' ) );
+	}
+
+	list( $body_b64, $sig ) = $parts;
+	$body = base64_decode( strtr( $body_b64, '-_', '+/' ), true );
+	if ( false === $body ) {
+		return new WP_Error( 'snfcc_sso_malformed', __( 'Malformed SSO token body.', 'snf-club-circuit' ) );
+	}
+
+	$expected = hash_hmac( 'sha256', $body, snfcc_xciv_sso_secret() );
+	if ( ! hash_equals( $expected, $sig ) ) {
+		return new WP_Error( 'snfcc_sso_signature', __( 'Invalid SSO signature.', 'snf-club-circuit' ) );
+	}
+
+	$payload = json_decode( $body, true );
+	if ( ! is_array( $payload ) ) {
+		return new WP_Error( 'snfcc_sso_payload', __( 'Invalid SSO payload.', 'snf-club-circuit' ) );
+	}
+
+	$exp = absint( $payload['exp'] ?? 0 );
+	if ( ! $exp || $exp < time() ) {
+		return new WP_Error( 'snfcc_sso_expired', __( 'SSO token expired.', 'snf-club-circuit' ) );
+	}
+
+	$aud = (string) ( $payload['aud'] ?? '' );
+	if ( $aud && ! in_array( $aud, array( 'snf-club-circuit', 'clubcircuit' ), true ) ) {
+		// Allow partner → club tokens that set aud to this site, or omit for legacy.
+		if ( 'snf-club-circuit' !== (string) ( $payload['iss'] ?? '' ) ) {
+			// Inbound from partners should target club circuit.
+		}
+	}
+
+	return $payload;
+}
+
+/**
+ * Find or create a local user from SSO payload.
+ *
+ * @param array<string, mixed> $payload Payload.
+ * @return WP_User|WP_Error
+ */
+function snfcc_xciv_user_from_sso_payload( array $payload ) {
+	$email = sanitize_email( (string) ( $payload['email'] ?? '' ) );
+	if ( ! is_email( $email ) ) {
+		return new WP_Error( 'snfcc_sso_email', __( 'SSO payload missing email.', 'snf-club-circuit' ) );
+	}
+
+	$user = get_user_by( 'email', $email );
+	if ( $user instanceof WP_User ) {
+		return $user;
+	}
+
+	$login = sanitize_user( current( explode( '@', $email ) ), true );
+	if ( ! $login ) {
+		$login = 'xciv' . wp_generate_password( 6, false, false );
+	}
+	if ( username_exists( $login ) ) {
+		$login .= wp_generate_password( 4, false, false );
+	}
+
+	$user_id = wp_insert_user(
+		array(
+			'user_login'   => $login,
+			'user_email'   => $email,
+			'user_pass'    => wp_generate_password( 24, true, true ),
+			'display_name' => sanitize_text_field( (string) ( $payload['name'] ?? $login ) ),
+			'role'         => 'customer',
+		)
+	);
+
+	if ( is_wp_error( $user_id ) ) {
+		return $user_id;
+	}
+
+	return get_userdata( $user_id );
+}
+
+/**
+ * Handle inbound SSO consume requests.
+ */
+function snfcc_handle_sso_consume() {
+	$is_consume = (int) get_query_var( 'snfcc_sso_consume' ) === 1;
+	if ( ! $is_consume && empty( $_GET['snfcc_sso_consume'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		// Also accept pretty path via REQUEST_URI fallback before rewrites flush.
+		$request_uri = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : '';
+		if ( ! preg_match( '#/sso/consume/?(\?|$)#', $request_uri ) ) {
+			return;
+		}
+	}
+
+	$token  = isset( $_GET['token'] ) ? (string) wp_unslash( $_GET['token'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+	$source = isset( $_GET['source'] ) ? sanitize_key( wp_unslash( $_GET['source'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+
+	$payload = snfcc_xciv_verify_sso_token( $token );
+	if ( is_wp_error( $payload ) ) {
+		wp_safe_redirect( add_query_arg( 'login', 'sso_failed', snfcc_get_page_url( 'member-login' ) ) );
+		exit;
+	}
+
+	$user = snfcc_xciv_user_from_sso_payload( $payload );
+	if ( is_wp_error( $user ) ) {
+		wp_safe_redirect( add_query_arg( 'login', 'sso_failed', snfcc_get_page_url( 'member-login' ) ) );
+		exit;
+	}
+
+	$site_id = $source && isset( snfcc_get_xciv_network_sites()[ $source ] ) ? $source : 'xcivsocial';
+	snfcc_set_xciv_linked_account( $user->ID, $site_id, true, (string) ( $payload['email'] ?? '' ) );
+
+	wp_set_current_user( $user->ID );
+	wp_set_auth_cookie( $user->ID, true, is_ssl() );
+	do_action( 'wp_login', $user->user_login, $user );
+
+	$redirect = function_exists( 'snfcc_get_login_redirect_url' ) ? snfcc_get_login_redirect_url() : home_url( '/' );
+	/**
+	 * Filter post-SSO redirect.
+	 *
+	 * @param string  $redirect URL.
+	 * @param WP_User $user     User.
+	 * @param array   $payload  Payload.
+	 */
+	$redirect = apply_filters( 'snfcc_sso_consume_redirect', $redirect, $user, $payload );
+
+	wp_safe_redirect( $redirect );
+	exit;
+}
+add_action( 'template_redirect', 'snfcc_handle_sso_consume', 1 );
