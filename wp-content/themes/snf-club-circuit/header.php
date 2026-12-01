@@ -8,6 +8,14 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+
+$xciv_home = 'https://xcivsocial.com/';
+if ( function_exists( 'snfcc_get_xciv_network_sites' ) ) {
+	$sites = snfcc_get_xciv_network_sites();
+	if ( ! empty( $sites['xcivsocial']['home_url'] ) ) {
+		$xciv_home = (string) $sites['xcivsocial']['home_url'];
+	}
+}
 ?><!DOCTYPE html>
 <html <?php language_attributes(); ?>>
 <head>
@@ -34,66 +42,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 			</a>
 		</div>
 
-		<nav class="snfcc-nav" aria-label="<?php esc_attr_e( 'Primary', 'snf-club-circuit' ); ?>">
-			<?php
-			// Front page always uses the one-pager anchors; assigned menus stay for interior pages.
-			if ( is_front_page() ) {
-				snfcc_fallback_primary_menu();
-			} else {
-				wp_nav_menu(
-					array(
-						'theme_location' => 'primary',
-						'container'      => false,
-						'fallback_cb'    => 'snfcc_fallback_primary_menu',
-						'depth'          => 1,
-					)
-				);
-			}
-			?>
-		</nav>
-
 		<div class="snfcc-header__actions">
-			<a class="snfcc-phone" href="tel:9804619980">980-461-9980</a>
-			<?php if ( is_user_logged_in() ) : ?>
-				<a class="snfcc-btn" href="<?php echo esc_url( function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'myaccount' ) : home_url( '/my-account/' ) ); ?>">
-					<?php esc_html_e( 'Portal', 'snf-club-circuit' ); ?>
-				</a>
-			<?php else : ?>
-				<a class="snfcc-header__link" href="<?php echo esc_url( function_exists( 'snfcc_xciv_social_login_url' ) ? snfcc_xciv_social_login_url() : snfcc_get_page_url( 'member-login' ) ); ?>">
-					<?php esc_html_e( 'Member Login', 'snf-club-circuit' ); ?>
-				</a>
-				<a class="snfcc-btn" href="<?php echo esc_url( home_url( '/#apply' ) ); ?>" data-snfcc-application-open>
-					<?php esc_html_e( 'Inquire', 'snf-club-circuit' ); ?>
-				</a>
-			<?php endif; ?>
-			<button
-				class="snfcc-nav-toggle"
-				type="button"
-				aria-expanded="false"
-				aria-controls="snfcc-mobile-nav"
-				aria-label="<?php esc_attr_e( 'Open menu', 'snf-club-circuit' ); ?>"
-			>
-				<span></span>
-				<span></span>
-				<span></span>
-			</button>
+			<a class="snfcc-btn" href="<?php echo esc_url( $xciv_home ); ?>" rel="noopener noreferrer">
+				<?php esc_html_e( 'Back to xcivsocial.com', 'snf-club-circuit' ); ?>
+			</a>
 		</div>
 	</div>
 </header>
-
-<nav id="snfcc-mobile-nav" class="snfcc-mobile-nav" aria-label="<?php esc_attr_e( 'Mobile', 'snf-club-circuit' ); ?>">
-	<?php
-	if ( is_front_page() ) {
-		snfcc_fallback_primary_menu_list();
-	} else {
-		wp_nav_menu(
-			array(
-				'theme_location' => 'primary',
-				'container'      => false,
-				'fallback_cb'    => 'snfcc_fallback_primary_menu_list',
-				'depth'          => 1,
-			)
-		);
-	}
-	?>
-</nav>
