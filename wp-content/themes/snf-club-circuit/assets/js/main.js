@@ -5,27 +5,6 @@
   const revealItems = document.querySelectorAll(
     ".snfcc-club-row, .snfcc-path__item, .snfcc-steps li, .snfcc-qualify-steps__item"
   );
-  const productSwitcher = document.querySelector("[data-snfcc-product-switcher]");
-  const productTrigger = productSwitcher
-    ? productSwitcher.querySelector("[data-snfcc-product-switcher-trigger]")
-    : null;
-  const productMenu = productSwitcher
-    ? productSwitcher.querySelector("[data-snfcc-product-switcher-menu]")
-    : null;
-
-  const closeProductSwitcher = () => {
-    if (!productSwitcher || !productTrigger || !productMenu) return;
-    productSwitcher.classList.remove("is-open");
-    productTrigger.setAttribute("aria-expanded", "false");
-    productMenu.hidden = true;
-  };
-
-  const openProductSwitcher = () => {
-    if (!productSwitcher || !productTrigger || !productMenu) return;
-    productSwitcher.classList.add("is-open");
-    productTrigger.setAttribute("aria-expanded", "true");
-    productMenu.hidden = false;
-  };
 
   const onScroll = () => {
     if (!header) return;
@@ -35,36 +14,12 @@
   onScroll();
   window.addEventListener("scroll", onScroll, { passive: true });
 
-  if (productTrigger && productMenu) {
-    productTrigger.addEventListener("click", (event) => {
-      event.stopPropagation();
-      if (productSwitcher.classList.contains("is-open")) {
-        closeProductSwitcher();
-      } else {
-        openProductSwitcher();
-      }
-    });
-
-    document.addEventListener("click", (event) => {
-      if (productSwitcher && !productSwitcher.contains(event.target)) {
-        closeProductSwitcher();
-      }
-    });
-
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") {
-        closeProductSwitcher();
-      }
-    });
-  }
-
   if (toggle && mobileNav) {
     toggle.addEventListener("click", () => {
       const open = toggle.getAttribute("aria-expanded") === "true";
       toggle.setAttribute("aria-expanded", String(!open));
       mobileNav.classList.toggle("is-open", !open);
       document.body.style.overflow = open ? "" : "hidden";
-      closeProductSwitcher();
     });
 
     mobileNav.querySelectorAll("a").forEach((link) => {

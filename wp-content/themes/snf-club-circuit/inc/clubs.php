@@ -165,19 +165,32 @@ function snfcc_get_page_url( $slug ) {
 }
 
 /**
- * Checkout URL for a selected club membership hold.
+ * Checkout URL for a selected plan and/or club membership hold.
  *
- * @param string $club_slug Club slug.
+ * @param string $plan_or_club Plan id or club slug.
  * @return string
  */
-function snfcc_membership_checkout_url( $club_slug = '' ) {
-	if ( ! function_exists( 'wc_get_checkout_url' ) ) {
-		return home_url( '/checkout/' );
+function snfcc_membership_checkout_url( $plan_or_club = '' ) {
+	$url = function_exists( 'wc_get_checkout_url' ) ? wc_get_checkout_url() : home_url( '/checkout/' );
+	$key = sanitize_title( (string) $plan_or_club );
+	if ( '' === $key ) {
+		return $url;
 	}
 
-	$url = wc_get_checkout_url();
-	if ( $club_slug && snfcc_get_club( $club_slug ) ) {
-		$url = add_query_arg( 'club', sanitize_title( $club_slug ), $url );
+	if ( function_exists( 'snfcc_get_membership_plan' ) ) {
+		$plan = snfcc_get_membership_plan( $key );
+		if ( $plan ) {
+			$url = add_query_arg( 'plan', $key, $url );
+			$club = sanitize_title( (string) ( $plan['club_slug'] ?? '' ) );
+			if ( $club && snfcc_get_club( $club ) ) {
+				$url = add_query_arg( 'club', $club, $url );
+			}
+			return $url;
+		}
+	}
+
+	if ( snfcc_get_club( $key ) ) {
+		$url = add_query_arg( 'club', $key, $url );
 	}
 
 	return $url;

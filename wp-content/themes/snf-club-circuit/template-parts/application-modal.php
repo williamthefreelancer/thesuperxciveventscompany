@@ -27,6 +27,8 @@ $steps      = array(
 <div
 	class="snfcc-app-modal"
 	data-snfcc-application-modal
+	hidden
+	inert
 	aria-hidden="true"
 	role="dialog"
 	aria-modal="true"

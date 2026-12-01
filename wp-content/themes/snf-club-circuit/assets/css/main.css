@@ -1255,6 +1255,24 @@ body.admin-bar .snfcc-header {
   text-underline-offset: 0.18em;
 }
 
+.snfcc-login-sso {
+  margin: 0 0 1rem;
+}
+
+.snfcc-login-sso .snfcc-btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.snfcc-login-sso__or {
+  display: block;
+  margin: 0 0 1rem;
+  text-align: center;
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  color: var(--snfcc-ink-muted);
+}
+
 .snfcc-login-lost {
   margin: 0.35rem 0 0;
 }

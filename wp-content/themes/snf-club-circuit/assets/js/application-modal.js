@@ -19,13 +19,16 @@
     : 4;
 
   let currentStep = 1;
+  let lastFocus = null;
 
-  const focusable = () =>
-    panel
-      ? panel.querySelectorAll(
-          'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])'
-        )
-      : [];
+  const focusable = () => {
+    if (!panel) return [];
+    return Array.from(
+      panel.querySelectorAll(
+        'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )
+    ).filter((el) => !el.hasAttribute("hidden") && el.offsetParent !== null);
+  };
 
   const setStatus = (message, isError) => {
     if (!statusEl) return;
@@ -91,6 +94,7 @@
       const num = Number(section.getAttribute("data-snfcc-step-panel"));
       const active = num === currentStep;
       section.hidden = !active;
+      section.toggleAttribute("disabled", !active);
     });
 
     stepItems.forEach((item) => {
@@ -110,6 +114,14 @@
 
     if (currentStep === stepCount) updateSummary();
     setStatus("");
+
+    const activePanel = form && form.querySelector(`[data-snfcc-step-panel="${currentStep}"]`);
+    const firstField =
+      activePanel &&
+      activePanel.querySelector(
+        'input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), button'
+      );
+    if (firstField) firstField.focus();
   };
 
   const validateStep = (step) => {
@@ -142,6 +154,8 @@
   };
 
   const open = (params) => {
+    lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
     if (params && form) {
       const plan = params.get("plan") || "";
       if (plan) {
@@ -151,18 +165,34 @@
         if (radio) radio.checked = true;
       }
     }
+
+    modal.hidden = false;
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden", "false");
+    modal.removeAttribute("inert");
     document.body.classList.add("snfcc-app-modal-open");
     showStep(1);
-    const first = focusable()[0];
-    if (first) first.focus();
+
+    window.requestAnimationFrame(() => {
+      const nodes = focusable();
+      const target = nodes.find((el) => el.matches("[data-snfcc-application-close]")) || nodes[0];
+      if (target) target.focus();
+    });
   };
 
   const close = () => {
     modal.classList.remove("is-open");
     modal.setAttribute("aria-hidden", "true");
+    modal.setAttribute("inert", "");
     document.body.classList.remove("snfcc-app-modal-open");
+    window.setTimeout(() => {
+      if (!modal.classList.contains("is-open")) {
+        modal.hidden = true;
+      }
+    }, 220);
+    if (lastFocus && typeof lastFocus.focus === "function") {
+      lastFocus.focus();
+    }
   };
 
   openers.forEach((btn) => {
@@ -171,7 +201,7 @@
       let params = null;
       try {
         const href = btn.getAttribute("href") || "";
-        if (href && href !== "#apply" && href !== "#") {
+        if (href && href !== "#apply" && href !== "#" && href !== "/#apply") {
           params = new URL(href, window.location.origin).searchParams;
         }
       } catch (err) {
@@ -195,8 +225,25 @@
   });
 
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && modal.classList.contains("is-open")) {
+    if (!modal.classList.contains("is-open")) return;
+
+    if (event.key === "Escape") {
+      event.preventDefault();
       close();
+      return;
+    }
+
+    if (event.key !== "Tab" || !panel) return;
+    const nodes = focusable();
+    if (!nodes.length) return;
+    const first = nodes[0];
+    const last = nodes[nodes.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
     }
   });
 
@@ -273,9 +320,11 @@
     });
   }
 
+  modal.hidden = true;
+  modal.setAttribute("inert", "");
+  modal.setAttribute("aria-hidden", "true");
+
   if (window.location.hash === "#apply" || window.location.hash === "#hold") {
     open(new URLSearchParams(window.location.search));
   }
-
-  showStep(1);
 })();

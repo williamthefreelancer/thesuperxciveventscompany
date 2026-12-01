@@ -10,20 +10,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Checkout URL used after the application modal (skips cart).
- *
- * @param string $plan_id Optional plan id.
- * @return string
- */
-function snfcc_membership_checkout_url( $plan_id = '' ) {
-	$url = function_exists( 'wc_get_checkout_url' ) ? wc_get_checkout_url() : home_url( '/checkout/' );
-	if ( $plan_id && snfcc_get_membership_plan( $plan_id ) ) {
-		$url = add_query_arg( 'plan', sanitize_title( $plan_id ), $url );
-	}
-	return $url;
-}
-
-/**
  * Prefill payload for the modal / checkout.
  *
  * @return array<string, mixed>
@@ -165,7 +151,7 @@ function snfcc_enqueue_application_modal_assets() {
 		array(
 			'ajaxUrl'     => admin_url( 'admin-ajax.php' ),
 			'nonce'       => wp_create_nonce( 'snfcc_application_start' ),
-			'checkoutUrl' => snfcc_membership_checkout_url(),
+			'checkoutUrl' => function_exists( 'snfcc_membership_checkout_url' ) ? snfcc_membership_checkout_url() : home_url( '/checkout/' ),
 			'i18n'        => array(
 				'submitting' => __( 'Preparing checkout…', 'snf-club-circuit' ),
 				'error'      => __( 'Could not start checkout. Please try again.', 'snf-club-circuit' ),
@@ -287,7 +273,9 @@ function snfcc_ajax_application_start() {
 
 	wp_send_json_success(
 		array(
-			'checkoutUrl' => snfcc_membership_checkout_url( $plan ),
+			'checkoutUrl' => function_exists( 'snfcc_membership_checkout_url' )
+				? snfcc_membership_checkout_url( $plan )
+				: home_url( '/checkout/' ),
 		)
 	);
 }

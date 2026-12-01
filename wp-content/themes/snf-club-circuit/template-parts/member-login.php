@@ -124,9 +124,18 @@ $qualify_url = snfcc_get_page_url( 'get-qualified' );
 					<?php esc_html_e( 'Already registered?', 'snf-club-circuit' ); ?>
 				</h2>
 				<p class="snfcc-login-panel__lede">
-					<?php esc_html_e( 'Log in here.', 'snf-club-circuit' ); ?>
+					<?php esc_html_e( 'Use your XCIV Social account, or log in with a circuit username.', 'snf-club-circuit' ); ?>
 				</p>
 			</header>
+
+			<?php if ( function_exists( 'snfcc_xciv_social_login_url' ) ) : ?>
+				<p class="snfcc-login-sso">
+					<a class="snfcc-btn snfcc-btn--solid" href="<?php echo esc_url( snfcc_xciv_social_login_url() ); ?>">
+						<?php esc_html_e( 'Continue with XCIV Social', 'snf-club-circuit' ); ?>
+					</a>
+				</p>
+				<p class="snfcc-login-desk__divider-mark snfcc-display snfcc-login-sso__or" aria-hidden="true">or</p>
+			<?php endif; ?>
 
 			<form class="snfcc-form snfcc-login-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" novalidate>
 				<input type="hidden" name="action" value="snfcc_member_login">

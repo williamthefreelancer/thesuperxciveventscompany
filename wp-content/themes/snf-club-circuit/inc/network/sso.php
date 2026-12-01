@@ -48,6 +48,35 @@ function snfcc_get_xciv_network_sites() {
 }
 
 /**
+ * XCIV Social handoff URL that signs an events-company user in via network SSO.
+ *
+ * @param string $redirect Optional post-login destination on this site.
+ * @return string
+ */
+function snfcc_xciv_social_login_url( $redirect = '' ) {
+	$consume = home_url( '/sso/consume/' );
+	if ( $redirect ) {
+		$consume = add_query_arg( 'redirect_to', esc_url_raw( $redirect ), $consume );
+	}
+
+	$url = add_query_arg(
+		array(
+			'aud'         => 'snf-club-circuit',
+			'redirect_to' => $consume,
+		),
+		'https://xcivsocial.com/sso/handoff/'
+	);
+
+	/**
+	 * Filter the XCIV Social SSO login URL used by Club Circuit.
+	 *
+	 * @param string $url      Handoff URL.
+	 * @param string $redirect Optional redirect.
+	 */
+	return apply_filters( 'snfcc_xciv_social_login_url', $url, $redirect );
+}
+
+/**
  * Waiting-list deep link on XCIV Social (Township Backways Route).
  *
  * @param string $event_slug Event slug.
@@ -526,6 +555,10 @@ function snfcc_handle_sso_consume() {
 	do_action( 'wp_login', $user->user_login, $user );
 
 	$redirect = function_exists( 'snfcc_get_login_redirect_url' ) ? snfcc_get_login_redirect_url() : home_url( '/' );
+	$requested = isset( $_GET['redirect_to'] ) ? esc_url_raw( wp_unslash( (string) $_GET['redirect_to'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	if ( $requested && wp_validate_redirect( $requested, false ) ) {
+		$redirect = $requested;
+	}
 	/**
 	 * Filter post-SSO redirect.
 	 *

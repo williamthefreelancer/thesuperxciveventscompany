@@ -1,21 +1,27 @@
-/* Multi-step application popup — courier-style modal for Club Circuit */
+/* Multi-step application popup — centered dialog for Club Circuit */
 
 .snfcc-app-modal {
   position: fixed;
   inset: 0;
   z-index: 100000;
   display: grid;
-  place-items: end center;
+  place-items: center;
   padding: 1rem;
-  background: rgba(12, 8, 8, 0.78);
+  background: rgba(12, 8, 8, 0.82);
   opacity: 0;
   visibility: hidden;
+  pointer-events: none;
   transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.snfcc-app-modal[hidden] {
+  display: none !important;
 }
 
 .snfcc-app-modal.is-open {
   opacity: 1;
   visibility: visible;
+  pointer-events: auto;
 }
 
 .snfcc-app-modal__panel {
@@ -23,18 +29,19 @@
   width: min(100%, 40rem);
   max-height: min(92vh, 54rem);
   overflow: auto;
-  margin-bottom: 0.5rem;
+  margin: 0;
   padding: 1.5rem 1.35rem 1.75rem;
   background: linear-gradient(180deg, #4a3332 0%, #1b1313 55%);
-  border: 1px solid var(--snfcc-border);
-  color: var(--snfcc-ink);
-  transform: translateY(1.25rem);
+  border: 1px solid var(--snfcc-border, rgba(245, 236, 224, 0.22));
+  color: var(--snfcc-ink, #f5ece0);
+  border-radius: 0.35rem;
+  transform: translateY(1rem) scale(0.98);
   transition: transform 0.22s ease;
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
 }
 
 .snfcc-app-modal.is-open .snfcc-app-modal__panel {
-  transform: translateY(0);
+  transform: translateY(0) scale(1);
 }
 
 .snfcc-app-modal__close {
@@ -319,12 +326,7 @@ body.snfcc-app-modal-open {
 
 @media (min-width: 640px) {
   .snfcc-app-modal {
-    place-items: center;
     padding: 1.5rem;
-  }
-
-  .snfcc-app-modal__panel {
-    margin-bottom: 0;
   }
 
   .snfcc-app-form__grid {

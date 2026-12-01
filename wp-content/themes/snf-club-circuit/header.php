@@ -22,9 +22,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 <header class="snfcc-header" data-snfcc-header>
 	<div class="snfcc-header__inner">
 		<div class="snfcc-header__brand-row">
-			<?php if ( function_exists( 'snfcc_render_product_switcher' ) ) : ?>
-				<?php snfcc_render_product_switcher(); ?>
-			<?php endif; ?>
 			<a class="snfcc-brand" href="<?php echo esc_url( home_url( '/' ) ); ?>">
 				<img
 					class="snfcc-brand__logo"
@@ -62,10 +59,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 					<?php esc_html_e( 'Portal', 'snf-club-circuit' ); ?>
 				</a>
 			<?php else : ?>
-				<a class="snfcc-header__link" href="<?php echo esc_url( snfcc_get_page_url( 'member-login' ) ); ?>">
+				<a class="snfcc-header__link" href="<?php echo esc_url( function_exists( 'snfcc_xciv_social_login_url' ) ? snfcc_xciv_social_login_url() : snfcc_get_page_url( 'member-login' ) ); ?>">
 					<?php esc_html_e( 'Member Login', 'snf-club-circuit' ); ?>
 				</a>
-				<a class="snfcc-btn" href="<?php echo esc_url( home_url( '/' ) ); ?>">
+				<a class="snfcc-btn" href="<?php echo esc_url( home_url( '/#apply' ) ); ?>" data-snfcc-application-open>
 					<?php esc_html_e( 'Inquire', 'snf-club-circuit' ); ?>
 				</a>
 			<?php endif; ?>
