@@ -235,10 +235,7 @@ function snfcc_account_xciv_sso_fields() {
 	$sites   = snfcc_get_xciv_network_sites();
 	?>
 	<fieldset class="snfcc-xciv-sso">
-		<legend><?php esc_html_e( 'XCIV network · single sign-on', 'snf-club-circuit' ); ?></legend>
-		<p class="snfcc-xciv-sso__lede">
-			<?php esc_html_e( 'Use one selected account across the club portal, XCIV Social, and XCIV Courier. Mark sites you already use, then continue with SSO.', 'snf-club-circuit' ); ?>
-		</p>
+		<legend><?php esc_html_e( 'Network SSO', 'snf-club-circuit' ); ?></legend>
 		<?php wp_nonce_field( 'snfcc_xciv_sso', 'snfcc_xciv_sso_nonce' ); ?>
 		<ul class="snfcc-xciv-sso__list">
 			<?php foreach ( $sites as $site_id => $site ) : ?>
@@ -276,4 +273,3 @@ function snfcc_account_xciv_sso_fields() {
 	</fieldset>
 	<?php
 }
-add_action( 'woocommerce_edit_account_form', 'snfcc_account_xciv_sso_fields', 20 );

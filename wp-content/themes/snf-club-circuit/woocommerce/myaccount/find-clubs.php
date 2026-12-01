@@ -9,19 +9,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$user_id      = get_current_user_id();
-$home_slug    = snfcc_get_user_home_club_slug( $user_id );
-$has_home     = (bool) $home_slug;
-$clubs        = snfcc_get_clubs_ordered();
-$profile_url  = wc_get_account_endpoint_url( 'edit-account' );
-$notice       = isset( $_GET['snfcc_club'] ) ? sanitize_key( wp_unslash( $_GET['snfcc_club'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+$user_id     = get_current_user_id();
+$home_slug   = snfcc_get_user_home_club_slug( $user_id );
+$has_home    = (bool) $home_slug;
+$clubs       = snfcc_get_clubs_ordered();
+$profile_url = wc_get_account_endpoint_url( 'edit-account' );
+$notice      = isset( $_GET['snfcc_club'] ) ? sanitize_key( wp_unslash( $_GET['snfcc_club'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 ?>
 
 <section class="snfcc-wc-panel snfcc-find-clubs" data-snfcc-find-clubs>
-	<p class="snfcc-wc-panel__lede">
-		<?php esc_html_e( 'Search the reciprocal circuit and select the club your account belongs to. Other clubs stay available once your account is linked to your home club.', 'snf-club-circuit' ); ?>
-	</p>
-
 	<?php if ( 'saved' === $notice ) : ?>
 		<p class="snfcc-wc-panel__note" role="status">
 			<?php esc_html_e( 'Your account is now associated with that club.', 'snf-club-circuit' ); ?>
@@ -29,12 +25,6 @@ $notice       = isset( $_GET['snfcc_club'] ) ? sanitize_key( wp_unslash( $_GET['
 	<?php elseif ( 'invalid' === $notice ) : ?>
 		<p class="snfcc-wc-panel__note" role="alert">
 			<?php esc_html_e( 'That club could not be linked to your account. Choose a club from the list.', 'snf-club-circuit' ); ?>
-		</p>
-	<?php endif; ?>
-
-	<?php if ( ! $has_home ) : ?>
-		<p class="snfcc-wc-panel__note">
-			<?php esc_html_e( 'Select your home club below to associate it with this account. You can then explore the rest of the circuit.', 'snf-club-circuit' ); ?>
 		</p>
 	<?php endif; ?>
 
@@ -63,7 +53,6 @@ $notice       = isset( $_GET['snfcc_club'] ) ? sanitize_key( wp_unslash( $_GET['
 						?>
 					</p>
 					<h3 class="snfcc-wc-club-list__title"><?php echo esc_html( $club['title'] ); ?></h3>
-					<p><?php echo esc_html( $club['lede'] ); ?></p>
 				</div>
 				<p class="snfcc-wc-club-list__action">
 					<?php if ( $is_home ) : ?>

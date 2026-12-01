@@ -31,10 +31,6 @@ if ( function_exists( 'wc_get_orders' ) ) {
 ?>
 
 <section class="snfcc-wc-panel snfcc-billing">
-	<p class="snfcc-wc-panel__lede">
-		<?php esc_html_e( 'Manage membership renewal, payment methods, billing address, and recent invoices.', 'snf-club-circuit' ); ?>
-	</p>
-
 	<ul class="snfcc-portal-stream snfcc-portal-stream--settings">
 		<li class="snfcc-portal-stream__item">
 			<div class="snfcc-portal-stream__copy">
@@ -44,16 +40,16 @@ if ( function_exists( 'wc_get_orders' ) ) {
 						<?php
 						printf(
 							/* translators: 1: plan name, 2: expiry date */
-							esc_html__( '%1$s · active through %2$s.', 'snf-club-circuit' ),
+							esc_html__( '%1$s · through %2$s', 'snf-club-circuit' ),
 							esc_html( $product ? $product->get_name() : __( 'Membership', 'snf-club-circuit' ) ),
 							esc_html( snfcc_format_membership_date( $membership['expires_at'] ) )
 						);
 						?>
 					</p>
 				<?php elseif ( 'expired' === $membership['status'] ) : ?>
-					<p><?php esc_html_e( 'Your membership has expired. Renew to restore reciprocal access.', 'snf-club-circuit' ); ?></p>
+					<p><?php esc_html_e( 'Expired', 'snf-club-circuit' ); ?></p>
 				<?php else : ?>
-					<p><?php esc_html_e( 'No active membership on this account yet. Future membership inquiries continue through XCIV Social after The Township Backways Route.', 'snf-club-circuit' ); ?></p>
+					<p><?php esc_html_e( 'None', 'snf-club-circuit' ); ?></p>
 				<?php endif; ?>
 			</div>
 			<p class="snfcc-portal-stream__actions">
@@ -69,7 +65,6 @@ if ( function_exists( 'wc_get_orders' ) ) {
 		<li class="snfcc-portal-stream__item">
 			<div class="snfcc-portal-stream__copy">
 				<p class="snfcc-wc-eyebrow"><?php esc_html_e( 'Payment & address', 'snf-club-circuit' ); ?></p>
-				<p><?php esc_html_e( 'Update how you pay and where invoices are sent.', 'snf-club-circuit' ); ?></p>
 			</div>
 			<p class="snfcc-portal-stream__actions">
 				<a class="snfcc-btn" href="<?php echo esc_url( wc_get_account_endpoint_url( 'payment-methods' ) ); ?>">
@@ -83,11 +78,10 @@ if ( function_exists( 'wc_get_orders' ) ) {
 
 		<li class="snfcc-portal-stream__item">
 			<div class="snfcc-portal-stream__copy">
-				<p class="snfcc-wc-eyebrow"><?php esc_html_e( 'Invoices & orders', 'snf-club-circuit' ); ?></p>
-				<p><?php esc_html_e( 'Review past membership purchases and renewals.', 'snf-club-circuit' ); ?></p>
+				<p class="snfcc-wc-eyebrow"><?php esc_html_e( 'Orders', 'snf-club-circuit' ); ?></p>
 			</div>
 			<a class="snfcc-btn" href="<?php echo esc_url( wc_get_account_endpoint_url( 'orders' ) ); ?>">
-				<?php esc_html_e( 'View all orders', 'snf-club-circuit' ); ?>
+				<?php esc_html_e( 'View all', 'snf-club-circuit' ); ?>
 			</a>
 		</li>
 	</ul>

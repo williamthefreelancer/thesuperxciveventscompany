@@ -24,7 +24,6 @@ $page_title = function_exists( 'snfcc_get_account_page_title' ) ? snfcc_get_acco
 
 		<div class="snfcc-portal__main">
 			<header class="snfcc-portal__header">
-				<p class="snfcc-wc-eyebrow"><?php esc_html_e( 'Account', 'snf-club-circuit' ); ?></p>
 				<h1 class="snfcc-display snfcc-portal__title"><?php echo esc_html( $page_title ); ?></h1>
 			</header>
 

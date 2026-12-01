@@ -10,17 +10,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $user_id = get_current_user_id();
-$club    = snfcc_get_user_home_club( $user_id );
-$title   = $club ? $club['title'] : __( 'Your club', 'snf-club-circuit' );
 $events  = function_exists( 'snfcc_get_portal_events' ) ? snfcc_get_portal_events( $user_id ) : array();
 ?>
 
 <section class="snfcc-wc-panel snfcc-events">
-	<p class="snfcc-wc-eyebrow"><?php echo esc_html( $title ); ?></p>
-	<p class="snfcc-wc-panel__lede">
-		<?php esc_html_e( 'Upcoming gatherings and road events for your home club. After The Township Backways Route, continue on XCIV Social to stay on the membership waiting path.', 'snf-club-circuit' ); ?>
-	</p>
-
 	<?php if ( empty( $events ) ) : ?>
 		<div class="snfcc-wc-empty">
 			<p><?php esc_html_e( 'No club events are listed yet.', 'snf-club-circuit' ); ?></p>
@@ -37,7 +30,6 @@ $events  = function_exists( 'snfcc_get_portal_events' ) ? snfcc_get_portal_event
 							<span aria-hidden="true"> · </span>
 							<span><?php echo esc_html( $event['where'] ); ?></span>
 						</p>
-						<p class="snfcc-events__lede"><?php echo esc_html( $event['lede'] ); ?></p>
 					</div>
 					<?php if ( ! empty( $event['cta']['url'] ) ) : ?>
 						<p class="snfcc-events__actions">

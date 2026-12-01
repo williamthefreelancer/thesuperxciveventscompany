@@ -23,6 +23,7 @@ function snfcc_get_account_endpoints() {
 		'find-clubs'        => __( 'Find Other Clubs', 'snf-club-circuit' ),
 		'billing'           => __( 'Billing', 'snf-club-circuit' ),
 		'membership'        => __( 'Membership', 'snf-club-circuit' ),
+		'account-settings'  => __( 'Account', 'snf-club-circuit' ),
 	);
 }
 
@@ -71,14 +72,15 @@ add_filter( 'woocommerce_get_query_vars', 'snfcc_account_query_vars' );
  */
 function snfcc_account_menu_items( $items ) {
 	$custom = array(
-		'dashboard'        => __( 'Home', 'snf-club-circuit' ),
-		'club-events'      => __( 'Events', 'snf-club-circuit' ),
-		'member-directory' => __( 'Members', 'snf-club-circuit' ),
-		'messages'         => __( 'Messages', 'snf-club-circuit' ),
-		'xciv-social'      => __( 'XCIV Social', 'snf-club-circuit' ),
-		'find-clubs'       => __( 'Clubs', 'snf-club-circuit' ),
-		'billing'          => __( 'Billing', 'snf-club-circuit' ),
-		'edit-account'     => __( 'Profile', 'snf-club-circuit' ),
+		'dashboard'         => __( 'Home', 'snf-club-circuit' ),
+		'club-events'       => __( 'Events', 'snf-club-circuit' ),
+		'member-directory'  => __( 'Members', 'snf-club-circuit' ),
+		'messages'          => __( 'Messages', 'snf-club-circuit' ),
+		'xciv-social'       => __( 'XCIV Social', 'snf-club-circuit' ),
+		'find-clubs'        => __( 'Clubs', 'snf-club-circuit' ),
+		'billing'           => __( 'Billing', 'snf-club-circuit' ),
+		'edit-account'      => __( 'Profile', 'snf-club-circuit' ),
+		'account-settings'  => __( 'Account', 'snf-club-circuit' ),
 	);
 
 	$logout = isset( $items['customer-logout'] ) ? array( 'customer-logout' => $items['customer-logout'] ) : array();
@@ -127,6 +129,10 @@ function snfcc_get_account_nav_tree() {
 			'label'    => __( 'Profile', 'snf-club-circuit' ),
 		),
 		array(
+			'endpoint' => 'account-settings',
+			'label'    => __( 'Account', 'snf-club-circuit' ),
+		),
+		array(
 			'endpoint' => 'customer-logout',
 			'label'    => __( 'Log out', 'woocommerce' ),
 		),
@@ -161,6 +167,7 @@ function snfcc_get_account_page_title() {
 		'payment-methods'   => __( 'Payment methods', 'snf-club-circuit' ),
 		'edit-address'      => __( 'Addresses', 'snf-club-circuit' ),
 		'edit-account'      => __( 'Profile', 'snf-club-circuit' ),
+		'account-settings'  => __( 'Account', 'snf-club-circuit' ),
 		'customer-logout'   => __( 'Log out', 'woocommerce' ),
 	);
 
@@ -330,3 +337,25 @@ function snfcc_account_home_club_field() {
 	<?php
 }
 add_action( 'woocommerce_edit_account_form', 'snfcc_account_home_club_field' );
+
+/**
+ * After saving from Account settings, stay on that endpoint.
+ *
+ * Runs inside woocommerce_save_account_details before WooCommerce redirects to Profile.
+ *
+ * @param int $user_id User ID.
+ */
+function snfcc_redirect_account_settings_save( $user_id ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found
+	if ( empty( $_POST['snfcc_account_settings'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		return;
+	}
+
+	if ( 0 !== wc_notice_count( 'error' ) ) {
+		return;
+	}
+
+	wc_add_notice( __( 'Account details changed successfully.', 'woocommerce' ) );
+	wp_safe_redirect( wc_get_account_endpoint_url( 'account-settings' ) );
+	exit;
+}
+add_action( 'woocommerce_save_account_details', 'snfcc_redirect_account_settings_save', 100 );
