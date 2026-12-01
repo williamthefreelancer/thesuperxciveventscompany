@@ -32,18 +32,6 @@ $notice       = isset( $_GET['snfcc_club'] ) ? sanitize_key( wp_unslash( $_GET['
 		</p>
 	<?php endif; ?>
 
-	<div class="snfcc-directory__tools snfcc-find-clubs__search--mobile">
-		<label class="snfcc-directory__search">
-			<span class="screen-reader-text"><?php esc_html_e( 'Search clubs', 'snf-club-circuit' ); ?></span>
-			<input
-				type="search"
-				placeholder="<?php esc_attr_e( 'Search clubs by name or region…', 'snf-club-circuit' ); ?>"
-				data-clubs-search
-				autocomplete="off"
-			>
-		</label>
-	</div>
-
 	<?php if ( ! $has_home ) : ?>
 		<p class="snfcc-wc-panel__note">
 			<?php esc_html_e( 'Select your home club below to associate it with this account. You can then explore the rest of the circuit.', 'snf-club-circuit' ); ?>

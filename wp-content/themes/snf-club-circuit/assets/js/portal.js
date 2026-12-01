@@ -67,12 +67,14 @@
   }
 
   const clubsRoot = document.querySelector("[data-snfcc-find-clubs]");
-  if (clubsRoot) {
-    const inputs = document.querySelectorAll("[data-clubs-search]");
-    const items = clubsRoot.querySelectorAll("[data-clubs-item]");
-    const empty = clubsRoot.querySelector("[data-clubs-empty]");
+  const clubInputs = document.querySelectorAll("[data-clubs-search]");
+
+  if (clubInputs.length) {
+    const items = clubsRoot ? clubsRoot.querySelectorAll("[data-clubs-item]") : [];
+    const empty = clubsRoot ? clubsRoot.querySelector("[data-clubs-empty]") : null;
 
     const filterClubs = (q) => {
+      if (!clubsRoot) return;
       const query = q.trim().toLowerCase();
       let visible = 0;
       items.forEach((item) => {
@@ -84,14 +86,32 @@
       if (empty) empty.hidden = visible > 0;
     };
 
-    inputs.forEach((input) => {
+    clubInputs.forEach((input) => {
+      if (clubsRoot && input.value) {
+        filterClubs(input.value);
+      }
+
       input.addEventListener("input", () => {
         const q = input.value;
-        inputs.forEach((other) => {
+        clubInputs.forEach((other) => {
           if (other !== input) other.value = q;
         });
-        filterClubs(q);
+        if (clubsRoot) {
+          filterClubs(q);
+          return;
+        }
       });
+
+      const form = input.closest("form");
+      if (form && !clubsRoot) {
+        form.addEventListener("submit", (event) => {
+          const url = input.getAttribute("data-clubs-search-url");
+          if (!url) return;
+          event.preventDefault();
+          const q = input.value.trim();
+          window.location.href = q ? `${url}${url.includes("?") ? "&" : "?"}q=${encodeURIComponent(q)}` : url;
+        });
+      }
     });
   }
 })();

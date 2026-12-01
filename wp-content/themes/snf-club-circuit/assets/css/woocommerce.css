@@ -360,13 +360,21 @@ body.woocommerce-account:not(.snfcc-is-portal) .snfcc-woocommerce {
   margin: 0 0 1.15rem;
 }
 
+.snfcc-portal__nav-search-form {
+  margin: 0;
+}
+
 .snfcc-portal__nav-search .snfcc-directory__search {
   display: block;
 }
 
 .snfcc-portal__nav-search .snfcc-directory__search input {
   width: 100%;
+  min-height: 2.35rem;
   padding: 0.55rem 0.65rem;
+  border: 1px solid var(--snfcc-cream);
+  background: var(--snfcc-surface-strong);
+  color: var(--snfcc-ink);
   font-size: 0.82rem;
 }
 
@@ -718,8 +726,7 @@ body.woocommerce-account:not(.snfcc-is-portal) .snfcc-woocommerce {
 
 /* Mobile bottom destinations */
 @media (max-width: 899px) {
-  .snfcc-portal__brand-label,
-  .snfcc-portal__nav-search {
+  .snfcc-portal__brand-label {
     display: none;
   }
 
@@ -733,6 +740,23 @@ body.woocommerce-account:not(.snfcc-is-portal) .snfcc-woocommerce {
     background: var(--snfcc-surface-strong);
     backdrop-filter: blur(12px);
     min-height: 0;
+  }
+
+  .snfcc-portal__nav-search {
+    position: fixed;
+    top: var(--snfcc-header-h);
+    left: 0;
+    right: 0;
+    z-index: 34;
+    margin: 0;
+    padding: 0.65rem var(--snfcc-space-x);
+    border-bottom: 1px solid var(--snfcc-border);
+    background: rgba(27, 19, 19, 0.94);
+    backdrop-filter: blur(10px);
+  }
+
+  .snfcc-portal-shell {
+    padding-top: 3.25rem;
   }
 
   .snfcc-wc-account__nav ul {
@@ -909,17 +933,6 @@ body.woocommerce-account:not(.snfcc-is-portal) .snfcc-woocommerce {
   gap: 0.65rem;
   flex-wrap: wrap;
   align-items: center;
-}
-
-.snfcc-find-clubs__search--mobile {
-  display: none;
-  margin-top: 0.35rem;
-}
-
-@media (max-width: 899px) {
-  .snfcc-find-clubs__search--mobile {
-    display: block;
-  }
 }
 
 .snfcc-find-clubs__select {
