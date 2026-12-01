@@ -56,23 +56,27 @@ function snfcc_fallback_primary_menu_list() {
 }
 
 /**
- * Shared fallback menu items.
+ * Shared fallback menu items — one-pager anchors on home, desks elsewhere.
  */
 function snfcc_fallback_primary_menu_items() {
-	$items = array(
-		array( 'url' => home_url( '/' ), 'label' => __( 'Inquire', 'snf-club-circuit' ) ),
-	);
-
-	foreach ( snfcc_get_clubs_ordered() as $club ) {
-		$items[] = array(
-			'url'   => snfcc_get_page_url( $club['slug'] ),
-			'label' => (string) $club['mark_label'],
+	if ( is_front_page() ) {
+		$items = array(
+			array( 'url' => home_url( '/#invitation' ), 'label' => __( 'Invitation', 'snf-club-circuit' ) ),
+			array( 'url' => home_url( '/#circuit' ), 'label' => __( 'Circuit', 'snf-club-circuit' ) ),
+			array( 'url' => home_url( '/#hold' ), 'label' => __( 'Hold', 'snf-club-circuit' ) ),
 		);
-	}
+	} else {
+		$items = array(
+			array( 'url' => home_url( '/' ), 'label' => __( 'Home', 'snf-club-circuit' ) ),
+		);
 
-	$items[] = array( 'url' => 'https://xcivsocial.com/', 'label' => __( 'XCIV Social', 'snf-club-circuit' ) );
-	$items[] = array( 'url' => 'https://superninetyfour.com/', 'label' => __( 'Super Ninety Four', 'snf-club-circuit' ) );
-	$items[] = array( 'url' => home_url( '/' ), 'label' => __( 'Club Circuit', 'snf-club-circuit' ) );
+		foreach ( snfcc_get_clubs_ordered() as $club ) {
+			$items[] = array(
+				'url'   => snfcc_get_page_url( $club['slug'] ),
+				'label' => (string) $club['mark_label'],
+			);
+		}
+	}
 
 	foreach ( $items as $item ) {
 		printf(

@@ -2,7 +2,9 @@
   const header = document.querySelector(".snfcc-header");
   const toggle = document.querySelector(".snfcc-nav-toggle");
   const mobileNav = document.querySelector(".snfcc-mobile-nav");
-  const revealItems = document.querySelectorAll(".snfcc-club-row, .snfcc-steps li, .snfcc-qualify-steps__item");
+  const revealItems = document.querySelectorAll(
+    ".snfcc-club-row, .snfcc-path__item, .snfcc-steps li, .snfcc-qualify-steps__item"
+  );
   const productSwitcher = document.querySelector("[data-snfcc-product-switcher]");
   const productTrigger = productSwitcher
     ? productSwitcher.querySelector("[data-snfcc-product-switcher-trigger]")

@@ -39,14 +39,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 		<nav class="snfcc-nav" aria-label="<?php esc_attr_e( 'Primary', 'snf-club-circuit' ); ?>">
 			<?php
-			wp_nav_menu(
-				array(
-					'theme_location' => 'primary',
-					'container'      => false,
-					'fallback_cb'    => 'snfcc_fallback_primary_menu',
-					'depth'          => 1,
-				)
-			);
+			// Front page always uses the one-pager anchors; assigned menus stay for interior pages.
+			if ( is_front_page() ) {
+				snfcc_fallback_primary_menu();
+			} else {
+				wp_nav_menu(
+					array(
+						'theme_location' => 'primary',
+						'container'      => false,
+						'fallback_cb'    => 'snfcc_fallback_primary_menu',
+						'depth'          => 1,
+					)
+				);
+			}
 			?>
 		</nav>
 
@@ -81,13 +86,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 <nav id="snfcc-mobile-nav" class="snfcc-mobile-nav" aria-label="<?php esc_attr_e( 'Mobile', 'snf-club-circuit' ); ?>">
 	<?php
-	wp_nav_menu(
-		array(
-			'theme_location' => 'primary',
-			'container'      => false,
-			'fallback_cb'    => 'snfcc_fallback_primary_menu_list',
-			'depth'          => 1,
-		)
-	);
+	if ( is_front_page() ) {
+		snfcc_fallback_primary_menu_list();
+	} else {
+		wp_nav_menu(
+			array(
+				'theme_location' => 'primary',
+				'container'      => false,
+				'fallback_cb'    => 'snfcc_fallback_primary_menu_list',
+				'depth'          => 1,
+			)
+		);
+	}
 	?>
 </nav>
