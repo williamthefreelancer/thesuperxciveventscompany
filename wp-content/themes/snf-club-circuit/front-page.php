@@ -6,22 +6,29 @@
  */
 
 get_header();
+
+$portal_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'myaccount' ) : home_url( '/my-account/' );
+$hero_args  = array(
+	'eyebrow'   => __( 'Club Circuit · Private events', 'snf-club-circuit' ),
+	'title'     => __( 'The official club circuit', 'snf-club-circuit' ),
+	'lede'      => __( 'The events & membership circuit for highly probable principals — credentials that travel across four reciprocal clubs.', 'snf-club-circuit' ),
+	'image'     => snfcc_asset_uri( 'assets/images/events/home-hero.webp' ),
+	'image_alt' => '',
+);
+
+if ( is_user_logged_in() ) {
+	$hero_args['cta_label'] = __( 'Portal', 'snf-club-circuit' );
+	$hero_args['cta_url']   = $portal_url;
+} else {
+	$hero_args['cta_label']           = __( 'Inquire', 'snf-club-circuit' );
+	$hero_args['cta_url']             = snfcc_get_page_url( 'inquire' );
+	$hero_args['cta_secondary_label'] = __( 'Member Login', 'snf-club-circuit' );
+	$hero_args['cta_secondary_url']   = snfcc_get_page_url( 'member-login' );
+}
 ?>
 <main id="main">
 	<?php
-	get_template_part(
-		'template-parts/hero',
-		null,
-		array(
-			'eyebrow'   => __( 'Membership reciprocal programs only', 'snf-club-circuit' ),
-			'title'     => __( 'The official club circuit', 'snf-club-circuit' ),
-			'lede'      => __( 'Private events for highly probable principals — credentials that travel across four reciprocal clubs.', 'snf-club-circuit' ),
-			'image'     => snfcc_asset_uri( 'assets/images/events/home-hero.webp' ),
-			'image_alt' => '',
-			'cta_label' => __( 'Inquire', 'snf-club-circuit' ),
-			'cta_url'   => snfcc_get_page_url( 'inquire' ),
-		)
-	);
+	get_template_part( 'template-parts/hero', null, $hero_args );
 	?>
 
 	<section id="clubs" class="snfcc-section snfcc-section--grad">
@@ -54,9 +61,15 @@ get_header();
 				</p>
 			</div>
 			<p>
-				<a class="snfcc-btn snfcc-btn--solid" href="<?php echo esc_url( snfcc_get_page_url( 'inquire' ) ); ?>">
-					<?php esc_html_e( 'Inquire', 'snf-club-circuit' ); ?>
-				</a>
+				<?php if ( is_user_logged_in() ) : ?>
+					<a class="snfcc-btn snfcc-btn--solid" href="<?php echo esc_url( $portal_url ); ?>">
+						<?php esc_html_e( 'Portal', 'snf-club-circuit' ); ?>
+					</a>
+				<?php else : ?>
+					<a class="snfcc-btn snfcc-btn--solid" href="<?php echo esc_url( snfcc_get_page_url( 'inquire' ) ); ?>">
+						<?php esc_html_e( 'Inquire', 'snf-club-circuit' ); ?>
+					</a>
+				<?php endif; ?>
 			</p>
 		</div>
 	</section>

@@ -12,6 +12,8 @@
  *   @type string $image_alt
  *   @type string $cta_label
  *   @type string $cta_url
+ *   @type string $cta_secondary_label
+ *   @type string $cta_secondary_url
  *   @type bool   $compact
  * }
  */
@@ -23,14 +25,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 $args = wp_parse_args(
 	$args ?? array(),
 	array(
-		'title'     => get_bloginfo( 'name' ),
-		'lede'      => '',
-		'eyebrow'   => '',
-		'image'     => snfcc_asset_uri( 'assets/images/events/home-hero.webp' ),
-		'image_alt' => '',
-		'cta_label' => '',
-		'cta_url'   => '',
-		'compact'   => false,
+		'title'                => get_bloginfo( 'name' ),
+		'lede'                 => '',
+		'eyebrow'              => '',
+		'image'                => snfcc_asset_uri( 'assets/images/events/home-hero.webp' ),
+		'image_alt'            => '',
+		'cta_label'            => '',
+		'cta_url'              => '',
+		'cta_secondary_label'  => '',
+		'cta_secondary_url'    => '',
+		'compact'              => false,
 	)
 );
 
@@ -38,6 +42,9 @@ $classes = 'snfcc-hero';
 if ( ! empty( $args['compact'] ) ) {
 	$classes .= ' snfcc-hero--compact';
 }
+
+$has_primary   = ! empty( $args['cta_label'] ) && ! empty( $args['cta_url'] );
+$has_secondary = ! empty( $args['cta_secondary_label'] ) && ! empty( $args['cta_secondary_url'] );
 ?>
 <section class="<?php echo esc_attr( $classes ); ?>" aria-label="<?php echo esc_attr( wp_strip_all_tags( $args['title'] ) ); ?>">
 	<?php if ( ! empty( $args['image'] ) ) : ?>
@@ -60,10 +67,19 @@ if ( ! empty( $args['compact'] ) ) {
 		<?php if ( ! empty( $args['lede'] ) ) : ?>
 			<p class="snfcc-hero__lede"><?php echo esc_html( $args['lede'] ); ?></p>
 		<?php endif; ?>
-		<?php if ( ! empty( $args['cta_label'] ) && ! empty( $args['cta_url'] ) ) : ?>
-			<a class="snfcc-btn snfcc-btn--solid" href="<?php echo esc_url( $args['cta_url'] ); ?>">
-				<?php echo esc_html( $args['cta_label'] ); ?>
-			</a>
+		<?php if ( $has_primary || $has_secondary ) : ?>
+			<div class="snfcc-hero__ctas">
+				<?php if ( $has_primary ) : ?>
+					<a class="snfcc-btn snfcc-btn--solid" href="<?php echo esc_url( $args['cta_url'] ); ?>">
+						<?php echo esc_html( $args['cta_label'] ); ?>
+					</a>
+				<?php endif; ?>
+				<?php if ( $has_secondary ) : ?>
+					<a class="snfcc-btn" href="<?php echo esc_url( $args['cta_secondary_url'] ); ?>">
+						<?php echo esc_html( $args['cta_secondary_label'] ); ?>
+					</a>
+				<?php endif; ?>
+			</div>
 		<?php endif; ?>
 	</div>
 </section>

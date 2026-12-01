@@ -52,9 +52,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 		<div class="snfcc-header__actions">
 			<a class="snfcc-phone" href="tel:9804619980">980-461-9980</a>
-			<a class="snfcc-btn" href="<?php echo esc_url( snfcc_get_page_url( 'inquire' ) ); ?>">
-				<?php esc_html_e( 'Inquire', 'snf-club-circuit' ); ?>
-			</a>
+			<?php if ( is_user_logged_in() ) : ?>
+				<a class="snfcc-btn" href="<?php echo esc_url( function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'myaccount' ) : home_url( '/my-account/' ) ); ?>">
+					<?php esc_html_e( 'Portal', 'snf-club-circuit' ); ?>
+				</a>
+			<?php else : ?>
+				<a class="snfcc-header__link" href="<?php echo esc_url( snfcc_get_page_url( 'member-login' ) ); ?>">
+					<?php esc_html_e( 'Member Login', 'snf-club-circuit' ); ?>
+				</a>
+				<a class="snfcc-btn" href="<?php echo esc_url( snfcc_get_page_url( 'inquire' ) ); ?>">
+					<?php esc_html_e( 'Inquire', 'snf-club-circuit' ); ?>
+				</a>
+			<?php endif; ?>
 			<button
 				class="snfcc-nav-toggle"
 				type="button"

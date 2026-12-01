@@ -50,8 +50,60 @@ function snfcc_enqueue_woocommerce_assets() {
 			true
 		);
 	}
+
+	if ( is_checkout() && ! is_wc_endpoint_url() ) {
+		wp_enqueue_script(
+			'snfcc-checkout',
+			SNFCC_URI . '/assets/js/checkout.js',
+			array(),
+			SNFCC_VERSION,
+			true
+		);
+	}
 }
 add_action( 'wp_enqueue_scripts', 'snfcc_enqueue_woocommerce_assets', 20 );
+
+/**
+ * Keep classic shortcode checkout so the multi-step theme template is used.
+ *
+ * WooCommerce Blocks checkout bypasses form-checkout.php.
+ */
+function snfcc_ensure_classic_checkout_page() {
+	if ( ! function_exists( 'wc_get_page_id' ) ) {
+		return;
+	}
+
+	$page_id = wc_get_page_id( 'checkout' );
+	if ( $page_id <= 0 ) {
+		return;
+	}
+
+	$flag = 'snfcc_classic_checkout_v1';
+	if ( get_option( $flag ) === (string) $page_id ) {
+		$content = (string) get_post_field( 'post_content', $page_id );
+		if ( $content && false !== strpos( $content, '[woocommerce_checkout]' ) && ! has_block( 'woocommerce/checkout', $page_id ) ) {
+			return;
+		}
+	}
+
+	$post = get_post( $page_id );
+	if ( ! $post instanceof WP_Post ) {
+		return;
+	}
+
+	$needs_shortcode = has_block( 'woocommerce/checkout', $post ) || false === strpos( (string) $post->post_content, '[woocommerce_checkout]' );
+	if ( $needs_shortcode ) {
+		wp_update_post(
+			array(
+				'ID'           => $page_id,
+				'post_content' => '<!-- wp:shortcode -->[woocommerce_checkout]<!-- /wp:shortcode -->',
+			)
+		);
+	}
+
+	update_option( $flag, (string) $page_id, false );
+}
+add_action( 'init', 'snfcc_ensure_classic_checkout_page', 40 );
 
 /**
  * Wrap WooCommerce content in theme frame.

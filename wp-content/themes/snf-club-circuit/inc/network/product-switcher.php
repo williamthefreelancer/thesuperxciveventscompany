@@ -21,7 +21,7 @@ function snfcc_product_switcher_items() {
 			'label'    => __( 'Club Circuit', 'snf-club-circuit' ),
 			'short'    => __( 'Clubs', 'snf-club-circuit' ),
 			'glyph'    => 'CC',
-			'blurb'    => __( 'Reciprocal clubs & membership', 'snf-club-circuit' ),
+				'blurb'    => __( 'Private events & reciprocal clubs', 'snf-club-circuit' ),
 			'url'      => home_url( '/' ),
 			'current'  => true,
 			'external' => false,

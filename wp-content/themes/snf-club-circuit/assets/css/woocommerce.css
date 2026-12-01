@@ -28,13 +28,15 @@
   font-size: clamp(1.6rem, 3vw, 2.2rem);
 }
 
-.snfcc-wc-checkout__grid {
+.snfcc-wc-checkout__grid,
+.snfcc-wc-checkout__layout {
   display: grid;
   gap: 2.5rem;
 }
 
 @media (min-width: 900px) {
-  .snfcc-wc-checkout__grid {
+  .snfcc-wc-checkout__grid,
+  .snfcc-wc-checkout__layout {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
     align-items: start;
   }
@@ -47,10 +49,173 @@
 
 @media (min-width: 900px) {
   .snfcc-wc-checkout__review {
+    position: sticky;
+    top: calc(var(--snfcc-header-h) + 1rem);
     padding: 0 0 0 1.5rem;
     border-top: 0;
     border-left: 1px solid var(--snfcc-border);
   }
+}
+
+/* —— Multi-step checkout —— */
+.snfcc-checkout-progress {
+  margin: 0 0 2rem;
+}
+
+.snfcc-checkout-progress__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  position: relative;
+}
+
+.snfcc-checkout-progress__list::before {
+  content: "";
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 0.95rem;
+  height: 1px;
+  background: var(--snfcc-border);
+  z-index: 0;
+}
+
+.snfcc-checkout-progress__slot {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.snfcc-checkout-progress__item {
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--snfcc-ink-soft);
+  cursor: pointer;
+  font: inherit;
+  text-align: center;
+  transition: color 0.3s ease;
+}
+
+.snfcc-checkout-progress__item:focus-visible {
+  outline: 2px solid var(--snfcc-cream);
+  outline-offset: 3px;
+}
+
+.snfcc-checkout-progress__index {
+  width: 1.9rem;
+  height: 1.9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--snfcc-border);
+  background: var(--snfcc-grad-bottom);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  transition: border-color 0.3s ease, background 0.3s ease, color 0.3s ease, transform 0.35s ease;
+}
+
+.snfcc-checkout-progress__label {
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.snfcc-checkout-progress__item.is-active,
+.snfcc-checkout-progress__item.is-complete {
+  color: var(--snfcc-ink);
+}
+
+.snfcc-checkout-progress__item.is-active .snfcc-checkout-progress__index {
+  border-color: var(--snfcc-cream);
+  color: var(--snfcc-grad-bottom);
+  background: var(--snfcc-cream);
+  transform: scale(1.06);
+}
+
+.snfcc-checkout-progress__item.is-complete .snfcc-checkout-progress__index {
+  border-color: rgba(243, 235, 232, 0.55);
+  background: rgba(243, 235, 232, 0.16);
+  color: var(--snfcc-cream);
+}
+
+.snfcc-checkout-panel {
+  margin: 0 0 1.5rem;
+}
+
+.snfcc-checkout-panel__lede {
+  margin: 0 0 1.35rem;
+  color: var(--snfcc-ink-muted);
+  max-width: 32rem;
+}
+
+.snfcc-checkout-panel.is-entering {
+  animation: snfcc-checkout-panel-in 0.4s ease both;
+}
+
+@keyframes snfcc-checkout-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.65rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snfcc-checkout-panel.is-entering,
+  .snfcc-checkout-progress__item.is-active .snfcc-checkout-progress__index {
+    animation: none;
+    transform: none;
+  }
+}
+
+.snfcc-checkout-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1.75rem 0 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--snfcc-border);
+}
+
+.snfcc-checkout-nav__error {
+  margin: 0.85rem 0 0;
+  color: #f0c4c4;
+  font-size: 0.9rem;
+}
+
+/* Steps 1–2: keep payment + place order out of the way in the summary column */
+.snfcc-wc-checkout--steps form[data-checkout-step="1"] .snfcc-wc-checkout__review #payment,
+.snfcc-wc-checkout--steps form[data-checkout-step="2"] .snfcc-wc-checkout__review #payment,
+.snfcc-wc-checkout--steps form[data-checkout-step="1"] .snfcc-wc-checkout__review #place_order,
+.snfcc-wc-checkout--steps form[data-checkout-step="2"] .snfcc-wc-checkout__review #place_order {
+  display: none;
+}
+
+.snfcc-wc-checkout--steps form[data-checkout-step="3"] .snfcc-checkout-panel__pay #payment {
+  display: block;
+}
+
+.snfcc-checkout-panel__pay #payment {
+  margin-top: 0.5rem;
+}
+
+.snfcc-wc-checkout--steps .woocommerce-billing-fields h3,
+.snfcc-wc-checkout--steps .woocommerce-additional-fields h3 {
+  display: none;
 }
 
 .snfcc-woocommerce .woocommerce-billing-fields h3,
