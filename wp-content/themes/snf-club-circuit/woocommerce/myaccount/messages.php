@@ -25,12 +25,15 @@ if ( $with && ! empty( $threads ) ) {
 ?>
 
 <section class="snfcc-wc-panel snfcc-messages" data-snfcc-messages>
+	<p class="snfcc-wc-panel__note">
+		<?php esc_html_e( 'Club Circuit messages are preview-only here. Live member messaging opens on XCIV Social.', 'snf-club-circuit' ); ?>
+	</p>
 	<?php if ( empty( $threads ) ) : ?>
-		<div class="snfcc-wc-empty">
-			<p><?php esc_html_e( 'No messages yet.', 'snf-club-circuit' ); ?></p>
+		<div class="snfcc-wc-empty snfcc-wc-empty--honest">
+			<p><?php esc_html_e( 'No circuit desk threads yet.', 'snf-club-circuit' ); ?></p>
 			<p>
-				<a class="snfcc-btn" href="<?php echo esc_url( wc_get_account_endpoint_url( 'member-directory' ) ); ?>">
-					<?php esc_html_e( 'Open directory', 'snf-club-circuit' ); ?>
+				<a class="snfcc-btn snfcc-btn--solid" href="https://www.xcivsocial.com/messages/" target="_blank" rel="noopener noreferrer">
+					<?php esc_html_e( 'Open XCIV Social messages', 'snf-club-circuit' ); ?>
 				</a>
 			</p>
 		</div>
@@ -81,21 +84,11 @@ if ( $with && ! empty( $threads ) ) {
 							<?php endforeach; ?>
 						</div>
 
-						<form class="snfcc-messages__composer" data-thread-composer="<?php echo esc_attr( $thread['id'] ); ?>">
-							<label class="screen-reader-text" for="snfcc-msg-<?php echo esc_attr( $thread['id'] ); ?>">
-								<?php esc_html_e( 'Message', 'snf-club-circuit' ); ?>
-							</label>
-							<textarea
-								id="snfcc-msg-<?php echo esc_attr( $thread['id'] ); ?>"
-								name="message"
-								rows="1"
-								placeholder="<?php esc_attr_e( 'Message…', 'snf-club-circuit' ); ?>"
-								required
-							></textarea>
-							<button class="snfcc-btn snfcc-btn--solid" type="submit">
-								<?php esc_html_e( 'Send', 'snf-club-circuit' ); ?>
-							</button>
-						</form>
+						<p class="snfcc-messages__composer snfcc-messages__composer--honest">
+							<a class="snfcc-btn snfcc-btn--solid" href="https://www.xcivsocial.com/messages/" target="_blank" rel="noopener noreferrer">
+								<?php esc_html_e( 'Continue on XCIV Social', 'snf-club-circuit' ); ?>
+							</a>
+						</p>
 					</article>
 				<?php endforeach; ?>
 			</div>

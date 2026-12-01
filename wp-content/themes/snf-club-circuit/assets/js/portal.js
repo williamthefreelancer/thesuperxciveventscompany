@@ -23,26 +23,7 @@
       btn.addEventListener("click", () => activate(btn.getAttribute("data-thread-id")));
     });
 
-    messagesRoot.querySelectorAll("[data-thread-composer]").forEach((form) => {
-      form.addEventListener("submit", (event) => {
-        event.preventDefault();
-        const field = form.querySelector("textarea");
-        const text = field && field.value.trim();
-        if (!text) return;
-
-        const pane = form.closest(".snfcc-messages__pane");
-        const feed = pane && pane.querySelector(".snfcc-messages__feed");
-        if (!feed) return;
-
-        const bubble = document.createElement("div");
-        bubble.className = "snfcc-messages__bubble snfcc-messages__bubble--me";
-        bubble.innerHTML = `<p></p><time>Now</time>`;
-        bubble.querySelector("p").textContent = text;
-        feed.appendChild(bubble);
-        feed.scrollTop = feed.scrollHeight;
-        field.value = "";
-      });
-    });
+    // Composer intentionally omitted — messaging is live on XCIV Social only.
   }
 
   const directoryRoot = document.querySelector("[data-snfcc-directory]");

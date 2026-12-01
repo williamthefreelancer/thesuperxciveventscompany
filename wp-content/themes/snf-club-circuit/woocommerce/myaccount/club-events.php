@@ -14,9 +14,17 @@ $events  = function_exists( 'snfcc_get_portal_events' ) ? snfcc_get_portal_event
 ?>
 
 <section class="snfcc-wc-panel snfcc-events">
+	<p class="snfcc-wc-panel__note">
+		<?php esc_html_e( 'Featured circuit listings. Full calendars, RSVPs, and tickets open on XCIV Social.', 'snf-club-circuit' ); ?>
+	</p>
 	<?php if ( empty( $events ) ) : ?>
-		<div class="snfcc-wc-empty">
+		<div class="snfcc-wc-empty snfcc-wc-empty--honest">
 			<p><?php esc_html_e( 'No club events are listed yet.', 'snf-club-circuit' ); ?></p>
+			<p>
+				<a class="snfcc-btn snfcc-btn--solid" href="https://www.xcivsocial.com/events/" target="_blank" rel="noopener noreferrer">
+					<?php esc_html_e( 'Browse XCIV Social events', 'snf-club-circuit' ); ?>
+				</a>
+			</p>
 		</div>
 	<?php else : ?>
 		<ul class="snfcc-events__list">
@@ -30,6 +38,9 @@ $events  = function_exists( 'snfcc_get_portal_events' ) ? snfcc_get_portal_event
 							<span aria-hidden="true"> · </span>
 							<span><?php echo esc_html( $event['where'] ); ?></span>
 						</p>
+						<?php if ( ! empty( $event['lede'] ) ) : ?>
+							<p class="snfcc-events__lede"><?php echo esc_html( $event['lede'] ); ?></p>
+						<?php endif; ?>
 					</div>
 					<?php if ( ! empty( $event['cta']['url'] ) ) : ?>
 						<p class="snfcc-events__actions">
@@ -45,5 +56,10 @@ $events  = function_exists( 'snfcc_get_portal_events' ) ? snfcc_get_portal_event
 				</li>
 			<?php endforeach; ?>
 		</ul>
+		<p class="snfcc-events__actions" style="margin-top:1.25rem;">
+			<a class="snfcc-btn" href="https://www.xcivsocial.com/events/" target="_blank" rel="noopener noreferrer">
+				<?php esc_html_e( 'See all on XCIV Social', 'snf-club-circuit' ); ?>
+			</a>
+		</p>
 	<?php endif; ?>
 </section>

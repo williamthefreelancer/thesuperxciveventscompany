@@ -64,24 +64,28 @@ function snfcc_enqueue_woocommerce_assets() {
 add_action( 'wp_enqueue_scripts', 'snfcc_enqueue_woocommerce_assets', 20 );
 
 /**
- * Keep classic shortcode checkout so the multi-step theme template is used.
+ * Force classic shortcode pages so theme cart/checkout templates are used.
  *
- * WooCommerce Blocks checkout bypasses form-checkout.php.
+ * WooCommerce Blocks bypass theme PHP templates.
+ *
+ * @param string $page   Page key: checkout|cart.
+ * @param string $flag   Option flag key.
+ * @param string $shortcode Shortcode markup.
  */
-function snfcc_ensure_classic_checkout_page() {
+function snfcc_ensure_classic_wc_page( $page, $flag, $shortcode ) {
 	if ( ! function_exists( 'wc_get_page_id' ) ) {
 		return;
 	}
 
-	$page_id = wc_get_page_id( 'checkout' );
+	$page_id = wc_get_page_id( $page );
 	if ( $page_id <= 0 ) {
 		return;
 	}
 
-	$flag = 'snfcc_classic_checkout_v1';
+	$block_name = 'checkout' === $page ? 'woocommerce/checkout' : 'woocommerce/cart';
 	if ( get_option( $flag ) === (string) $page_id ) {
 		$content = (string) get_post_field( 'post_content', $page_id );
-		if ( $content && false !== strpos( $content, '[woocommerce_checkout]' ) && ! has_block( 'woocommerce/checkout', $page_id ) ) {
+		if ( $content && false !== strpos( $content, $shortcode ) && ! has_block( $block_name, $page_id ) ) {
 			return;
 		}
 	}
@@ -91,19 +95,47 @@ function snfcc_ensure_classic_checkout_page() {
 		return;
 	}
 
-	$needs_shortcode = has_block( 'woocommerce/checkout', $post ) || false === strpos( (string) $post->post_content, '[woocommerce_checkout]' );
+	$needs_shortcode = has_block( $block_name, $post ) || false === strpos( (string) $post->post_content, $shortcode );
 	if ( $needs_shortcode ) {
 		wp_update_post(
 			array(
 				'ID'           => $page_id,
-				'post_content' => '<!-- wp:shortcode -->[woocommerce_checkout]<!-- /wp:shortcode -->',
+				'post_content' => '<!-- wp:shortcode -->' . $shortcode . '<!-- /wp:shortcode -->',
 			)
 		);
 	}
 
 	update_option( $flag, (string) $page_id, false );
 }
+
+/**
+ * Keep classic shortcode checkout so the multi-step theme template is used.
+ */
+function snfcc_ensure_classic_checkout_page() {
+	snfcc_ensure_classic_wc_page( 'checkout', 'snfcc_classic_checkout_v1', '[woocommerce_checkout]' );
+}
 add_action( 'init', 'snfcc_ensure_classic_checkout_page', 40 );
+
+/**
+ * Keep classic shortcode cart so theme cart.php is used (not Blocks skeleton).
+ */
+function snfcc_ensure_classic_cart_page() {
+	snfcc_ensure_classic_wc_page( 'cart', 'snfcc_classic_cart_v1', '[woocommerce_cart]' );
+}
+add_action( 'init', 'snfcc_ensure_classic_cart_page', 41 );
+
+/**
+ * Shop archive renders its own header/search strip — drop default WC loop chrome.
+ */
+function snfcc_shop_remove_default_loop_chrome() {
+	if ( ! is_shop() && ! is_product_taxonomy() ) {
+		return;
+	}
+	remove_action( 'woocommerce_before_shop_loop', 'woocommerce_result_count', 20 );
+	remove_action( 'woocommerce_before_shop_loop', 'woocommerce_catalog_ordering', 30 );
+	remove_action( 'woocommerce_shop_loop_header', 'woocommerce_product_taxonomy_archive_header', 10 );
+}
+add_action( 'wp', 'snfcc_shop_remove_default_loop_chrome' );
 
 /**
  * Wrap WooCommerce content in theme frame.

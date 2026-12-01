@@ -342,14 +342,57 @@ function snfcc_xciv_verify_sso_token( $token ) {
 	}
 
 	$aud = (string) ( $payload['aud'] ?? '' );
-	if ( $aud && ! in_array( $aud, array( 'snf-club-circuit', 'clubcircuit' ), true ) ) {
-		// Allow partner → club tokens that set aud to this site, or omit for legacy.
-		if ( 'snf-club-circuit' !== (string) ( $payload['iss'] ?? '' ) ) {
-			// Inbound from partners should target club circuit.
-		}
+	$allowed_aud = array( 'snf-club-circuit', 'clubcircuit' );
+	if ( $aud === '' || ! in_array( $aud, $allowed_aud, true ) ) {
+		return new WP_Error( 'snfcc_sso_aud', __( 'SSO token is for a different site.', 'snf-club-circuit' ) );
 	}
 
+	$nonce = sanitize_text_field( (string) ( $payload['nonce'] ?? '' ) );
+	if ( '' === $nonce ) {
+		return new WP_Error( 'snfcc_sso_nonce', __( 'SSO token nonce is missing.', 'snf-club-circuit' ) );
+	}
+	if ( snfcc_xciv_sso_nonce_was_used( $nonce ) ) {
+		return new WP_Error( 'snfcc_sso_replay', __( 'SSO token was already used.', 'snf-club-circuit' ) );
+	}
+	snfcc_xciv_sso_mark_nonce_used( $nonce, $exp );
+
 	return $payload;
+}
+
+/**
+ * Whether an SSO nonce was already consumed.
+ *
+ * @param string $nonce Nonce.
+ * @return bool
+ */
+function snfcc_xciv_sso_nonce_was_used( $nonce ) {
+	$used = get_option( 'snfcc_sso_used_nonces', array() );
+	if ( ! is_array( $used ) ) {
+		return false;
+	}
+	$until = isset( $used[ $nonce ] ) ? (int) $used[ $nonce ] : 0;
+	return $until >= time();
+}
+
+/**
+ * Record an SSO nonce as used until expiry.
+ *
+ * @param string $nonce Nonce.
+ * @param int    $exp   Expiry timestamp.
+ */
+function snfcc_xciv_sso_mark_nonce_used( $nonce, $exp ) {
+	$used = get_option( 'snfcc_sso_used_nonces', array() );
+	if ( ! is_array( $used ) ) {
+		$used = array();
+	}
+	$now = time();
+	foreach ( $used as $key => $until ) {
+		if ( (int) $until < $now ) {
+			unset( $used[ $key ] );
+		}
+	}
+	$used[ $nonce ] = max( (int) $exp, $now + 5 * MINUTE_IN_SECONDS );
+	update_option( 'snfcc_sso_used_nonces', $used, false );
 }
 
 /**

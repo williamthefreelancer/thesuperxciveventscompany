@@ -1,8 +1,10 @@
 <?php
 /**
- * Portal boilerplate data — events, directory, and messages.
+ * Portal showcase data — events, directory, and messages.
  *
- * Sample rows power the UI until live club desks / messaging APIs are wired.
+ * These rows are curated previews for the Club Circuit portal.
+ * Live RSVPs, DMs, and calendars run on XCIV Social — UI copy must not imply
+ * local send/persist until those APIs exist here.
  *
  * @package SNF_Club_Circuit
  */
